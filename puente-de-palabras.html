@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puente de Palabras 🐱🌉🐰</title>
+<style>
+  :root{
+    --c-bg1:#7ec8e3; --c-bg2:#eaf7ff;
+    --c-card:#ffffff; --c-ink:#2b3a4a;
+    --c-ok:#2eb872; --c-bad:#e74c3c;
+    --c-accent:#ff9f43; --c-accent2:#5f6caf;
+    --c-wood:#a05a2c; --c-wood2:#7a4420;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    color:var(--c-ink);
+    background:linear-gradient(180deg,var(--c-bg1),var(--c-bg2));
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  #app{
+    width:min(960px,100vw); height:min(680px,100vh);
+    background:linear-gradient(180deg,#bfe6ff 0%,#eaf7ff 60%);
+    border-radius:18px; box-shadow:0 12px 40px rgba(0,0,0,.25);
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  @media (max-width:980px), (max-height:700px){ #app{border-radius:0; width:100vw; height:100vh;} }
+
+  .screen{position:absolute; inset:0; display:none; flex-direction:column;}
+  .screen.active{display:flex;}
+
+  /* ---------- PANTALLA INICIO ---------- */
+  #scr-inicio{align-items:center; justify-content:center; gap:18px; text-align:center; padding:20px;}
+  #scr-inicio h1{font-size:clamp(1.6rem,5vw,2.6rem); color:var(--c-accent2); text-shadow:0 2px 0 #fff;}
+  .logo-anim{font-size:clamp(2.5rem,8vw,4rem); animation:bounce 2s infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .btn{
+    font-size:1.15rem; font-weight:700; padding:14px 34px; border:none; border-radius:14px;
+    cursor:pointer; color:#fff; background:var(--c-accent2);
+    box-shadow:0 4px 0 rgba(0,0,0,.2); transition:transform .1s;
+    min-height:48px;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.2);}
+  .btn.primary{background:var(--c-ok); font-size:1.5rem; padding:18px 48px; animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .btn.warn{background:var(--c-accent);}
+  .btn.small{font-size:.95rem; padding:10px 20px;}
+  .record{font-size:1rem; color:#456; background:#fff8; padding:8px 18px; border-radius:12px;}
+
+  /* ---------- BARRA SUPERIOR ---------- */
+  #topbar{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:6px 14px; padding:10px 14px; background:#ffffffcc; backdrop-filter:blur(4px);
+    border-bottom:2px solid #d6e9f5; z-index:5;
+  }
+  .hud{display:flex; align-items:center; gap:6px; font-weight:700;}
+  #timer-box{
+    display:flex; align-items:center; gap:8px; font-size:1.5rem; min-width:90px;
+    color:var(--c-accent2);
+  }
+  #timer-num.urgent{color:var(--c-bad); animation:blink .5s infinite;}
+  @keyframes blink{50%{opacity:.35}}
+  #timer-bar-wrap{width:70px; height:10px; background:#dfe9f0; border-radius:6px; overflow:hidden;}
+  #timer-bar{height:100%; width:100%; background:var(--c-ok); border-radius:6px; transition:width .1s linear;}
+  #timer-bar.urgent{background:var(--c-bad);}
+  #vidas{font-size:1.25rem; letter-spacing:2px;}
+  #nivel-badge{
+    background:var(--c-accent2); color:#fff; padding:4px 14px; border-radius:20px; font-size:.95rem;
+  }
+  #energia{display:flex; gap:3px;}
+  .seg{width:20px; height:16px; border-radius:4px; background:#dfe9f0; border:1px solid #c3d6e2; transition:background .3s;}
+  .seg.on{background:linear-gradient(180deg,#ffe066,var(--c-accent)); border-color:var(--c-accent);
+    animation:segpop .35s;}
+  @keyframes segpop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+  #score-box{font-size:1rem; color:#456;}
+  #racha-box{color:var(--c-accent); min-width:52px;}
+  #btn-pausa{background:#8aa; padding:6px 12px; font-size:1rem; min-height:36px;}
+
+  /* ---------- ZONA CENTRAL: PREGUNTA ---------- */
+  #zona-pregunta{
+    flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:14px 20px; gap:18px; min-height:0;
+  }
+  #q-card{
+    background:var(--c-card); border-radius:16px; padding:18px 26px; max-width:720px; width:100%;
+    box-shadow:0 4px 14px rgba(0,0,0,.08); text-align:center;
+  }
+  #q-tipo{font-size:.8rem; font-weight:700; color:#9ab; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;}
+  #q-texto{font-size:clamp(1.15rem,3vw,1.5rem); line-height:1.45;}
+  #q-texto .hueco{color:var(--c-accent2); font-weight:800; border-bottom:3px dashed var(--c-accent2); padding:0 6px;}
+  #q-area{display:flex; flex-wrap:wrap; gap:14px; justify-content:center; max-width:720px; width:100%;}
+  .opt{
+    font-size:1.25rem; font-weight:700; padding:14px 30px; min-width:150px; min-height:52px;
+    border:3px solid var(--c-accent2); border-radius:14px; background:#fff; color:var(--c-accent2);
+    cursor:pointer; transition:transform .08s, background .15s;
+  }
+  .opt:hover{background:#eef1ff;}
+  .opt:active{transform:scale(.95);}
+  .opt.word{min-width:0; padding:10px 16px; font-size:1.15rem;}
+  .opt:disabled{opacity:.55; cursor:default;}
+  .opt.reveal-ok{background:var(--c-ok); color:#fff; border-color:var(--c-ok);}
+  .opt.reveal-bad{background:var(--c-bad); color:#fff; border-color:var(--c-bad);}
+  #letter-form{display:flex; gap:12px; align-items:center;}
+  #letter-input{
+    font-size:2rem; font-weight:800; width:110px; text-align:center; text-transform:uppercase;
+    border:3px solid var(--c-accent2); border-radius:14px; padding:8px; color:var(--c-accent2); background:#fff;
+  }
+  #letter-input:focus{outline:3px solid var(--c-accent);}
+
+  /* ---------- ZONA INFERIOR: PUENTE ---------- */
+  #escena{
+    position:relative; height:34%; min-height:170px; flex:0 0 auto; overflow:hidden;
+    background:linear-gradient(180deg,#bfe6ff 0%,#9edbff 45%,#4aa3d8 45%);
+  }
+  #rio{
+    position:absolute; left:0; right:0; bottom:0; height:55%;
+    background:
+      radial-gradient(ellipse 26px 9px at 20% 30%, #ffffff55 40%, transparent 41%),
+      radial-gradient(ellipse 26px 9px at 55% 60%, #ffffff44 40%, transparent 41%),
+      radial-gradient(ellipse 26px 9px at 80% 35%, #ffffff55 40%, transparent 41%),
+      linear-gradient(180deg,#4aa3d8,#2d7fb5);
+    animation:olas 5s linear infinite;
+  }
+  @keyframes olas{0%{background-position:0 0,0 0,0 0,0 0}100%{background-position:120px 0,-100px 0,90px 0,0 0}}
+  #orilla-izq,#orilla-der{
+    position:absolute; bottom:38%; width:9%; height:26%;
+    background:linear-gradient(180deg,#7dba5e,#5e9c46); border-radius:8px 8px 0 0; z-index:2;
+  }
+  #orilla-izq{left:-2px;} #orilla-der{right:-2px;}
+  #puente{
+    position:absolute; left:7%; right:7%; bottom:52%; height:14px; z-index:1;
+    display:flex; gap:3px; transition:transform .5s;
+    transform-origin:center;
+  }
+  .tabla-deck{flex:1; background:linear-gradient(180deg,var(--c-wood),var(--c-wood2)); border-radius:3px; border:1px solid #5e3416;}
+  #cuerda{position:absolute; left:7%; right:7%; bottom:calc(52% + 34px); height:3px; background:#8a6a3f; z-index:1; border-radius:2px;}
+  .poste{position:absolute; bottom:52%; width:6px; height:40px; background:#6e4a24; z-index:1; border-radius:3px;}
+  #soportes{
+    position:absolute; left:12%; right:12%; bottom:34%; height:18%; z-index:0;
+    display:flex; justify-content:space-between; align-items:flex-start;
+  }
+  .soporte{
+    width:14px; height:100%; background:linear-gradient(90deg,var(--c-wood),var(--c-wood2));
+    border-radius:3px; border:1px solid #5e3416;
+    transition:transform 1s ease-in, opacity 1s;
+  }
+  .soporte.rota{transform:translateY(90px) rotate(65deg); opacity:0;}
+  .soporte.bonus{background:linear-gradient(90deg,#ffe066,#f0a500); border-color:#c98a00; box-shadow:0 0 8px #ffd54a; animation:segpop .4s;}
+  .pj{
+    position:absolute; bottom:calc(52% + 12px); font-size:clamp(1.8rem,4.5vw,2.6rem); z-index:3;
+    transition:left .6s cubic-bezier(.34,1.56,.64,1), right .6s cubic-bezier(.34,1.56,.64,1), bottom .8s;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));
+  }
+  #gato{left:8%;} #conejo{right:8%; transform:scaleX(-1);}
+  .pj.salto{animation:salto .5s;}
+  @keyframes salto{0%,100%{margin-bottom:0}50%{margin-bottom:16px}}
+  #corazon-encuentro{
+    position:absolute; bottom:calc(52% + 60px); left:50%; transform:translateX(-50%);
+    font-size:2rem; opacity:0; z-index:4; transition:opacity .3s;
+  }
+  #escena.tiembla{animation:tiembla .5s;}
+  @keyframes tiembla{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  #escena.derrumbe #puente{transform:translateY(120px) rotate(8deg); opacity:0; transition:all 1.2s ease-in;}
+  #escena.derrumbe .pj{bottom:12%;}
+
+  /* ---------- OVERLAYS ---------- */
+  .overlay{
+    position:absolute; inset:0; background:rgba(30,45,60,.55); z-index:20;
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .overlay.active{display:flex;}
+  .panel{
+    background:#fff; border-radius:20px; padding:26px 30px; max-width:640px; width:100%;
+    max-height:92%; overflow-y:auto; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.35);
+    animation:panelin .3s;
+  }
+  @keyframes panelin{from{transform:scale(.85); opacity:0}to{transform:scale(1); opacity:1}}
+  .panel h2{color:var(--c-accent2); margin-bottom:10px; font-size:1.5rem;}
+  .panel .big-emoji{font-size:3rem; margin-bottom:8px;}
+  .stats-line{display:flex; justify-content:center; gap:22px; flex-wrap:wrap; margin:12px 0; font-weight:700; color:#456;}
+  .err-card{
+    text-align:left; background:#fff6f4; border:2px solid #f3c1b8; border-radius:12px;
+    padding:12px 16px; margin:10px 0; font-size:.98rem; line-height:1.5;
+  }
+  .err-card .mal{color:var(--c-bad); font-weight:700; text-decoration:line-through;}
+  .err-card .bien{color:var(--c-ok); font-weight:800;}
+  .err-card .regla{color:#667; font-size:.9rem; display:block; margin-top:4px;}
+  .perfecto{background:#eefcf3; border:2px solid #b6e8c9; border-radius:12px; padding:14px; font-weight:700; color:var(--c-ok); margin:10px 0;}
+  .panel .btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:16px;}
+
+  /* feedback flash */
+  #feedback{
+    position:absolute; inset:0; z-index:15; display:none; align-items:center; justify-content:center;
+    flex-direction:column; gap:10px; pointer-events:none;
+  }
+  #feedback.active{display:flex;}
+  #fb-icon{font-size:5rem; animation:fbpop .4s;}
+  @keyframes fbpop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+  #fb-msg{
+    font-size:1.3rem; font-weight:800; background:#fff; padding:12px 26px; border-radius:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,.25); max-width:80%; text-align:center; line-height:1.4;
+  }
+  #fb-msg .bien{color:var(--c-ok);} #fb-msg small{font-weight:600; color:#567; display:block; margin-top:4px; font-size:.95rem;}
+  .confeti{position:absolute; top:-30px; font-size:1.4rem; z-index:14; animation:caer linear forwards;}
+  @keyframes caer{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* ---------- RANKING ---------- */
+  .rank-guardar{margin:14px 0; padding:14px; background:#f4f8ff; border:2px solid #d6e4f5; border-radius:12px;}
+  .rank-guardar h3{color:var(--c-accent2); font-size:1.05rem; margin-bottom:8px;}
+  .rank-form{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .rank-input{font-size:1.1rem; padding:10px 14px; border:2px solid var(--c-accent2); border-radius:10px; min-width:180px; text-align:center; font-family:inherit;}
+  .rank-input:focus{outline:3px solid var(--c-accent);}
+  .rank-scroll{overflow-x:auto; margin-top:10px;}
+  .rank-tabla{width:100%; border-collapse:collapse; font-size:1rem;}
+  .rank-tabla td.rank-nivel{white-space:nowrap; font-size:.9rem; font-weight:700;}
+  .rank-tabla th{background:var(--c-accent2); color:#fff; padding:8px 6px; font-size:.9rem;}
+  .rank-tabla th:first-child{border-radius:8px 0 0 0;} .rank-tabla th:last-child{border-radius:0 8px 0 0;}
+  .rank-tabla td{padding:8px 10px; border-bottom:1px solid #e5eef5; text-align:center;}
+  .rank-tabla td:nth-child(2){text-align:left; font-weight:700;}
+  .rank-tabla td:nth-child(3){font-weight:800; color:var(--c-accent2);}
+  .rank-tabla tr.destacado td{background:#fff3d6; animation:destello 1.2s ease-in-out;}
+  @keyframes destello{0%,100%{background:#fff3d6}50%{background:#ffdf7a}}
+  .rank-vacio{color:#789; padding:18px; font-style:italic;}
+  .rank-nota{color:var(--c-accent); font-weight:700; margin:10px 0 2px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INICIO -->
+  <div class="screen active" id="scr-inicio">
+    <div class="logo-anim">🐱🌉🐰</div>
+    <h1>PUENTE DE PALABRAS</h1>
+    <p style="max-width:500px; color:#456;">Ayuda al gato y al conejo a reencontrarse en el puente.<br>
+    Cada acierto los acerca… ¡cada fallo rompe una tabla! 😱<br>
+    <b>8 niveles</b> cada vez más difíciles. Encadena <b>14 aciertos seguidos</b> y ganarás <b>una vida extra</b> ❤️</p>
+    <button class="btn primary" onclick="startGame()">▶ JUGAR</button>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn small warn" onclick="abrirRanking()">🏆 Ranking</button>
+      <button class="btn small" id="btn-sonido" onclick="toggleSonido()">🔊 Sonido: SÍ</button>
+    </div>
+    <div class="record" id="record-inicio"></div>
+  </div>
+
+  <!-- JUEGO -->
+  <div class="screen" id="scr-juego">
+    <div id="topbar">
+      <div class="hud" id="timer-box">
+        ⏱ <span id="timer-num">20</span>
+        <div id="timer-bar-wrap"><div id="timer-bar"></div></div>
+      </div>
+      <div class="hud" id="vidas">❤️❤️❤️❤️❤️</div>
+      <div class="hud"><span id="nivel-badge">🌱 PRINCIPIANTE</span></div>
+      <div class="hud" id="energia"></div>
+      <div class="hud" id="racha-box"></div>
+      <div class="hud" id="score-box">0 pts</div>
+      <button class="btn" id="btn-pausa" onclick="togglePausa()">⏸</button>
+    </div>
+
+    <div id="zona-pregunta">
+      <div id="q-card">
+        <div id="q-tipo"></div>
+        <div id="q-texto"></div>
+      </div>
+      <div id="q-area"></div>
+    </div>
+
+    <div id="escena">
+      <div id="cuerda"></div>
+      <div class="poste" style="left:7%"></div>
+      <div class="poste" style="right:7%"></div>
+      <div id="puente"></div>
+      <div id="soportes"></div>
+      <div id="orilla-izq"></div>
+      <div id="orilla-der"></div>
+      <div id="rio"></div>
+      <div class="pj" id="gato">🐱</div>
+      <div class="pj" id="conejo">🐰</div>
+      <div id="corazon-encuentro">💛</div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div id="feedback">
+    <div id="fb-icon"></div>
+    <div id="fb-msg"></div>
+  </div>
+
+  <!-- FIN DE NIVEL -->
+  <div class="overlay" id="ov-nivel">
+    <div class="panel">
+      <div class="big-emoji">🐱🤝🐰</div>
+      <h2 id="nivel-titulo"></h2>
+      <div class="stats-line" id="nivel-stats"></div>
+      <div id="nivel-errores"></div>
+      <div class="btns"><button class="btn primary" id="btn-siguiente" onclick="siguienteNivel()"></button></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="overlay" id="ov-gameover">
+    <div class="panel">
+      <div class="big-emoji">🛟🐱🐰🛟</div>
+      <h2>¡El puente se ha derrumbado!</h2>
+      <p id="go-animo" style="color:#567; font-weight:600;"></p>
+      <div class="stats-line" id="go-stats"></div>
+      <div id="go-guardar"></div>
+      <h3 style="margin:10px 0 4px; color:#456;">📝 Repasa tus errores:</h3>
+      <div id="go-errores"></div>
+      <div class="btns">
+        <button class="btn primary" onclick="startGame()">🔁 REINTENTAR</button>
+        <button class="btn" onclick="irInicio()">🏠 MENÚ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORIA -->
+  <div class="overlay" id="ov-victoria">
+    <div class="panel">
+      <div class="big-emoji">🏆🎆🐱💃🐰🎆</div>
+      <h2>¡ERES UNA LEYENDA DE LA ORTOGRAFÍA!</h2>
+      <p id="vic-record" style="font-weight:800; color:var(--c-accent);"></p>
+      <div class="stats-line" id="vic-stats"></div>
+      <div id="vic-guardar"></div>
+      <div id="vic-errores"></div>
+      <div class="btns">
+        <button class="btn primary" onclick="startGame()">🔁 JUGAR OTRA VEZ</button>
+        <button class="btn" onclick="irInicio()">🏠 MENÚ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RANKING -->
+  <div class="overlay" id="ov-ranking">
+    <div class="panel">
+      <div class="big-emoji">🏆</div>
+      <h2>Mejores partidas</h2>
+      <div id="ranking-lista"></div>
+      <div class="btns">
+        <button class="btn warn small" onclick="borrarRanking()">🗑 Borrar ranking</button>
+        <button class="btn primary" onclick="cerrarRanking()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSA -->
+  <div class="overlay" id="ov-pausa">
+    <div class="panel">
+      <div class="big-emoji">⏸</div>
+      <h2>Juego en pausa</h2>
+      <p style="color:#567;">El tiempo está congelado. ¡Tómate un respiro!</p>
+      <div class="btns">
+        <button class="btn primary" onclick="togglePausa()">▶ CONTINUAR</button>
+        <button class="btn warn" onclick="abandonar()">🏠 ABANDONAR</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   PUENTE DE PALABRAS — juego de ortografía 5º/6º Primaria
+   Implementación de la especificación funcional v1.0
+   ============================================================ */
+
+const CONFIG = {
+  vidasIniciales: 5,
+  maxVidas: 8,           // tope de vidas (permite acumular las de recompensa)
+  rachaVidaExtra: 14,    // cada 14 aciertos seguidos → +1 vida
+  aciertosPorNivel: 7,
+  tamanoLRU: 220,
+  fbOkMs: 1200,
+  fbBadMs: 3000,
+};
+
+// Cada nivel define su tiempo por pregunta (t). El tiempo baja al subir → más urgencia,
+// con un suelo humano en los niveles más altos porque las preguntas son más largas.
+const NIVELES = [
+  {n:1, nombre:'PRINCIPIANTE', icono:'🌱', t:18},
+  {n:2, nombre:'MEDIO',        icono:'🌿', t:16},
+  {n:3, nombre:'EXPERTO',      icono:'🌳', t:14},
+  {n:4, nombre:'PRO',          icono:'🔥', t:12},
+  {n:5, nombre:'NIVEL DIOS',   icono:'⚡', t:10},
+  {n:6, nombre:'LEYENDA',      icono:'🏅', t:9},
+  {n:7, nombre:'GALÁCTICO',    icono:'🌌', t:8},
+  {n:8, nombre:'INMORTAL',     icono:'♾️', t:7},
+];
+
+// Mezcla de dificultades por nivel: [dificultad, probabilidad].
+// Cada nivel adelanta contenido del siguiente para elevar el reto desde el principio,
+// y los niveles altos usan las dificultades nuevas (D6, D7) más exigentes.
+const POOLS = {
+  1:[[1,.35],[2,.65]],
+  2:[[1,.10],[2,.45],[3,.45]],
+  3:[[2,.15],[3,.55],[4,.30]],
+  4:[[3,.15],[4,.55],[5,.30]],
+  5:[[4,.20],[5,.60],[6,.20]],
+  6:[[5,.30],[6,.55],[7,.15]],
+  7:[[5,.15],[6,.45],[7,.40]],
+  8:[[6,.35],[7,.65]],
+};
+
+/* ---------------- BANCO DE PREGUNTAS ----------------
+   t: 'choice' (elección/tildes/homófonos), 'letter' (completar),
+      'tf' (verdadero/falso), 'find' (caza-errores)
+   d: dificultad 1-5 · regla: taxonomía · exp: explicación
+------------------------------------------------------- */
+const BANCO = [
+// ===== D1 · PRINCIPIANTE =====
+{d:1,t:'choice',regla:'m-antes-bp',q:'Elige la palabra correcta: «___ juega en el parque».',opts:['Siempre','Sienpre'],a:'Siempre',exp:'Antes de b y p se escribe siempre m.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Fuimos de excursión al ___.',opts:['campo','canpo'],a:'campo',exp:'Antes de p se escribe m: campo.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Toca el ___ en la banda del cole.',opts:['tambor','tanbor'],a:'tambor',exp:'Antes de b se escribe m: tambor.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'El ___ apagó el fuego.',opts:['bombero','bonbero'],a:'bombero',exp:'Antes de b se escribe m: bombero.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Es ___ llegar tan lejos sin ayuda.',opts:['imposible','inposible'],a:'imposible',exp:'Antes de p se escribe m: imposible.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'Cuando era pequeño, ___ con la pelota.',opts:['jugaba','jugava'],a:'jugaba',exp:'Las terminaciones -aba del pretérito imperfecto se escriben con b.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'Mi abuela ___ canciones antiguas.',opts:['cantaba','cantava'],a:'cantaba',exp:'La terminación -aba se escribe siempre con b.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'El canguro ___ muy alto.',opts:['saltaba','saltava'],a:'saltaba',exp:'La terminación -aba se escribe siempre con b.'},
+{d:1,t:'choice',regla:'mayusculas',q:'Mi amiga se llama ___.',opts:['Lucía','lucía'],a:'Lucía',exp:'Los nombres propios de persona se escriben con mayúscula inicial.'},
+{d:1,t:'choice',regla:'mayusculas',q:'Este verano visitaremos ___.',opts:['Zaragoza','zaragoza'],a:'Zaragoza',exp:'Los nombres de ciudades se escriben con mayúscula inicial.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'¿Cuál está bien escrita? «Yo ___ un helado».',opts:['quiero','kiero'],a:'quiero',exp:'Los sonidos que, qui se escriben con qu.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'Me encanta el bocadillo de ___.',opts:['queso','keso'],a:'queso',exp:'El sonido que se escribe con qu: queso.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'Mi hermana tiene ___ años.',opts:['quince','kince'],a:'quince',exp:'El sonido qui se escribe con qu: quince.'},
+{d:1,t:'choice',regla:'r-rr',q:'El ___ ladra en el jardín.',opts:['perro','pero'],a:'perro',exp:'El sonido fuerte de la r entre vocales se escribe rr: perro.'},
+{d:1,t:'choice',regla:'r-rr',q:'Hoy comemos ___ con tomate.',opts:['arroz','aroz'],a:'arroz',exp:'El sonido fuerte entre vocales se escribe rr: arroz.'},
+{d:1,t:'choice',regla:'r-rr',q:'La ___ llega hasta el pueblo.',opts:['carretera','caretera'],a:'carretera',exp:'El sonido fuerte entre vocales se escribe rr: carretera.'},
+{d:1,t:'letter',regla:'m-antes-bp',q:'SIE_PRE (en todas las ocasiones)',a:'m',exp:'Antes de p se escribe m: siempre.'},
+{d:1,t:'letter',regla:'m-antes-bp',q:'CA_PANA (suena en la iglesia)',a:'m',exp:'Antes de p se escribe m: campana.'},
+{d:1,t:'letter',regla:'r-rr',q:'A_OZ (comida blanca en granos)',a:'rr',exp:'Sonido fuerte entre vocales: arroz, con rr.'},
+{d:1,t:'letter',regla:'aba-imperfecto',q:'BAILA_A (ella, ayer, en la fiesta)',a:'b',exp:'La terminación -aba se escribe con b: bailaba.'},
+{d:1,t:'tf',regla:'m-antes-bp',q:'Antes de b y p siempre se escribe m.',a:true,exp:'Correcto: sombra, campo, tambor…'},
+{d:1,t:'tf',regla:'mayusculas',q:'Los nombres propios se escriben con minúscula.',a:false,exp:'Falso: los nombres propios llevan mayúscula inicial (Lucía, Teruel).'},
+{d:1,t:'tf',regla:'aba-imperfecto',q:'«Jugaba» se escribe con b.',a:true,exp:'Correcto: la terminación -aba siempre lleva b.'},
+{d:1,t:'find',regla:'mayusculas',q:'Toca la palabra mal escrita:',words:['Mi','perro','se','llama','toby'],wrong:4,fix:'Toby',exp:'Los nombres propios, también los de mascotas, llevan mayúscula: Toby.'},
+{d:1,t:'find',regla:'m-antes-bp',q:'Toca la palabra mal escrita:',words:['La','canpana','suena','a','las','doce'],wrong:1,fix:'campana',exp:'Antes de p se escribe m: campana.'},
+
+// ===== D2 · MEDIO =====
+{d:2,t:'choice',regla:'g-j',q:'La niña va a ___ la mantequilla.',opts:['coger','cojer'],a:'coger',exp:'Los verbos terminados en -ger y -gir se escriben con g (excepto tejer y crujir).'},
+{d:2,t:'choice',regla:'g-j',q:'Hay que ___ los juguetes del suelo.',opts:['recoger','recojer'],a:'recoger',exp:'Los verbos en -ger se escriben con g: recoger.'},
+{d:2,t:'choice',regla:'g-j',q:'Tienes que ___ un libro para leer.',opts:['elegir','elejir'],a:'elegir',exp:'Los verbos en -gir se escriben con g: elegir.'},
+{d:2,t:'choice',regla:'g-j',q:'Le gusta ___ la orquesta del colegio.',opts:['dirigir','dirijir'],a:'dirigir',exp:'Los verbos en -gir se escriben con g: dirigir.'},
+{d:2,t:'choice',regla:'g-j',q:'La abuela sabe ___ bufandas de lana.',opts:['tejer','teger'],a:'tejer',exp:'¡Excepción! Tejer y crujir se escriben con j.'},
+{d:2,t:'choice',regla:'g-j',q:'Las hojas secas empiezan a ___ al pisarlas.',opts:['crujir','crugir'],a:'crujir',exp:'¡Excepción! Crujir y tejer se escriben con j.'},
+{d:2,t:'choice',regla:'g-j',q:'El coche duerme en el ___.',opts:['garaje','garage'],a:'garaje',exp:'Las palabras terminadas en -aje se escriben con j: garaje.'},
+{d:2,t:'choice',regla:'g-j',q:'Preparamos un ___ a la montaña.',opts:['viaje','viage'],a:'viaje',exp:'Las palabras terminadas en -aje se escriben con j: viaje.'},
+{d:2,t:'choice',regla:'g-j',q:'Desde la torre se ve un ___ precioso.',opts:['paisaje','paisage'],a:'paisaje',exp:'Las palabras terminadas en -aje se escriben con j: paisaje.'},
+{d:2,t:'choice',regla:'b-v',q:'Me gusta ___ cuentos de aventuras.',opts:['escribir','escrivir'],a:'escribir',exp:'Los verbos terminados en -bir se escriben con b (excepto hervir, servir y vivir).'},
+{d:2,t:'choice',regla:'b-v',q:'Espero ___ una carta de mi amigo.',opts:['recibir','recivir'],a:'recibir',exp:'Los verbos en -bir se escriben con b: recibir.'},
+{d:2,t:'choice',regla:'b-v',q:'Me encantaría ___ cerca del mar.',opts:['vivir','bibir'],a:'vivir',exp:'¡Excepción! Hervir, servir y vivir se escriben con v.'},
+{d:2,t:'choice',regla:'b-v',q:'Me duele el ___ derecho.',opts:['brazo','vrazo'],a:'brazo',exp:'Delante de otra consonante (br, bl) se escribe b: brazo.'},
+{d:2,t:'choice',regla:'b-v',q:'No entiendo esta ___ tan rara.',opts:['palabra','palavra'],a:'palabra',exp:'La sílaba bra se escribe con b: palabra.'},
+{d:2,t:'choice',regla:'h',q:'El perro esconde un ___ en el jardín.',opts:['hueso','ueso'],a:'hueso',exp:'Las palabras que empiezan por hue- llevan h: hueso.'},
+{d:2,t:'choice',regla:'h',q:'Desayuno un ___ frito los domingos.',opts:['huevo','uevo'],a:'huevo',exp:'Las palabras que empiezan por hue- llevan h: huevo.'},
+{d:2,t:'choice',regla:'h',q:'Nos tumbamos en la ___ del parque.',opts:['hierba','ierba'],a:'hierba',exp:'Las palabras que empiezan por hie- llevan h: hierba.'},
+{d:2,t:'choice',regla:'h',q:'De la chimenea sale mucho ___.',opts:['humo','umo'],a:'humo',exp:'Las palabras que empiezan por hum- + vocal llevan h: humo.'},
+{d:2,t:'choice',regla:'h',q:'Mi tía trabaja en el ___.',opts:['hospital','ospital'],a:'hospital',exp:'Hospital se escribe con h (como hospedar).'},
+{d:2,t:'letter',regla:'g-j',q:'CO_ER (tomar algo con la mano)',a:'g',exp:'Los verbos en -ger se escriben con g: coger.'},
+{d:2,t:'letter',regla:'g-j',q:'GARA_E (donde se guarda el coche)',a:'j',exp:'Las palabras en -aje se escriben con j: garaje.'},
+{d:2,t:'letter',regla:'h',q:'_UESO (parte del esqueleto)',a:'h',exp:'Las palabras que empiezan por hue- llevan h: hueso.'},
+{d:2,t:'letter',regla:'b-v',q:'ESCRI_IR (hacerlo con un lápiz)',a:'b',exp:'Los verbos en -bir se escriben con b: escribir.'},
+{d:2,t:'tf',regla:'g-j',q:'Los verbos terminados en -ger y -gir se escriben con g, excepto tejer y crujir.',a:true,exp:'Correcto: coger, elegir… pero tejer y crujir con j.'},
+{d:2,t:'tf',regla:'g-j',q:'«Viaje» se escribe con g.',a:false,exp:'Falso: las palabras terminadas en -aje se escriben con j.'},
+{d:2,t:'find',regla:'g-j',q:'Toca la palabra mal escrita:',words:['Vamos','a','cojer','flores','al','campo'],wrong:2,fix:'coger',exp:'Los verbos en -ger se escriben con g: coger.'},
+{d:2,t:'find',regla:'h',q:'Toca la palabra mal escrita:',words:['El','umo','sale','por','la','chimenea'],wrong:1,fix:'humo',exp:'Humo se escribe con h.'},
+
+// ===== D3 · EXPERTO =====
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['plátano','platano','platanó'],a:'plátano',exp:'Plátano es esdrújula, y las esdrújulas siempre llevan tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['música','musica'],a:'música',exp:'Música es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['sábado','sabado'],a:'sábado',exp:'Sábado es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['árbol','arbol'],a:'árbol',exp:'Árbol es llana y no termina en n, s ni vocal: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['lápiz','lapiz'],a:'lápiz',exp:'Lápiz es llana terminada en z: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['fácil','facil'],a:'fácil',exp:'Fácil es llana terminada en l: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['canción','cancion'],a:'canción',exp:'Canción es aguda terminada en n: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['sofá','sofa'],a:'sofá',exp:'Sofá es aguda terminada en vocal: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['café','cafe'],a:'café',exp:'Café es aguda terminada en vocal: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['balón','balon'],a:'balón',exp:'Balón es aguda terminada en n: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['ratón','raton'],a:'ratón',exp:'Ratón es aguda terminada en n: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['ventana','ventána'],a:'ventana',exp:'Ventana es llana terminada en vocal: NO lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['reloj','relój'],a:'reloj',exp:'Reloj es aguda, pero no termina en n, s ni vocal: NO lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['pared','paréd'],a:'pared',exp:'Pared es aguda terminada en d: NO lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['día','dia'],a:'día',exp:'Día tiene hiato (í-a): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['país','pais'],a:'país',exp:'País tiene hiato (a-í): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['baúl','baul'],a:'baúl',exp:'Baúl tiene hiato (a-ú): la u tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['río','rio'],a:'río',exp:'Río (el de agua) tiene hiato: la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['María','Maria'],a:'María',exp:'María tiene hiato (í-a): la i tónica lleva tilde.'},
+{d:3,t:'tf',regla:'tildes-generales',q:'Las palabras esdrújulas siempre llevan tilde.',a:true,exp:'Correcto: música, plátano, sábado…'},
+{d:3,t:'tf',regla:'tildes-generales',q:'Las agudas llevan tilde cuando terminan en n, s o vocal.',a:true,exp:'Correcto: balón, compás, sofá.'},
+{d:3,t:'tf',regla:'tildes-generales',q:'«Examen» lleva tilde.',a:false,exp:'Falso: examen es llana terminada en n, no lleva tilde (¡pero exámenes sí!).'},
+{d:3,t:'find',regla:'tildes-generales',q:'Toca la palabra mal escrita:',words:['El','sabado','iremos','al','cine'],wrong:1,fix:'sábado',exp:'Sábado es esdrújula: siempre lleva tilde.'},
+{d:3,t:'find',regla:'tildes-generales',q:'Toca la palabra mal escrita:',words:['Mi','cancion','favorita','suena','en','la','radio'],wrong:1,fix:'canción',exp:'Canción es aguda terminada en n: lleva tilde.'},
+{d:3,t:'letter',regla:'hiatos-diptongos',q:'¿Qué vocal falta? D_A (24 horas)',a:'í',accept:['i','í'],exp:'Día lleva tilde en la í por el hiato í-a.'},
+
+// ===== D4 · PRO =====
+{d:4,t:'choice',regla:'homofonos',q:'___ muchas nubes hoy.',opts:['Hay','Ahí','Ay'],a:'Hay',exp:'Hay (verbo haber) indica que algo existe. Ahí es un lugar y ay es una exclamación.'},
+{d:4,t:'choice',regla:'homofonos',q:'El parque está ___, al lado del río.',opts:['ahí','hay','ay'],a:'ahí',exp:'Ahí indica un lugar. Hay es del verbo haber y ay es una exclamación.'},
+{d:4,t:'choice',regla:'homofonos',q:'¡___, me he pillado el dedo!',opts:['Ay','Hay','Ahí'],a:'Ay',exp:'Ay es una exclamación de dolor o sorpresa.'},
+{d:4,t:'choice',regla:'homofonos',q:'Ya he ___ todos los deberes.',opts:['hecho','echo'],a:'hecho',exp:'Hecho (con h) es del verbo hacer. Echo (sin h) es del verbo echar.'},
+{d:4,t:'choice',regla:'homofonos',q:'Siempre le ___ mucha sal a la sopa.',opts:['echo','hecho'],a:'echo',exp:'Echo (sin h) es del verbo echar. Hecho (con h) es del verbo hacer.'},
+{d:4,t:'choice',regla:'homofonos',q:'El fontanero cambió el ___ del lavabo.',opts:['tubo','tuvo'],a:'tubo',exp:'Tubo (con b) es un cilindro hueco. Tuvo (con v) es del verbo tener.'},
+{d:4,t:'choice',regla:'homofonos',q:'Ayer mi hermano ___ mucha fiebre.',opts:['tuvo','tubo'],a:'tuvo',exp:'Tuvo (con v) es del verbo tener. Tubo (con b) es un cilindro.'},
+{d:4,t:'choice',regla:'homofonos',q:'La ___ pasta el día en el prado.',opts:['vaca','baca'],a:'vaca',exp:'Vaca (con v) es el animal. Baca (con b) es la parte de arriba del coche.'},
+{d:4,t:'choice',regla:'homofonos',q:'Las maletas van en la ___ del coche.',opts:['baca','vaca'],a:'baca',exp:'Baca (con b) es el soporte del techo del coche. Vaca (con v) es el animal.'},
+{d:4,t:'choice',regla:'homofonos',q:'¡___! ¿Qué tal el fin de semana?',opts:['Hola','Ola'],a:'Hola',exp:'Hola (con h) es un saludo. Ola (sin h) es la del mar.'},
+{d:4,t:'choice',regla:'homofonos',q:'Una ___ enorme volcó la barca.',opts:['ola','hola'],a:'ola',exp:'Ola (sin h) es la del mar. Hola (con h) es un saludo.'},
+{d:4,t:'choice',regla:'homofonos',q:'___ si llegamos a tiempo al tren.',opts:['A ver','Haber'],a:'A ver',exp:'A ver = «vamos a ver». Haber es el verbo (tiene que haber pan).'},
+{d:4,t:'choice',regla:'homofonos',q:'Tiene que ___ leche en la nevera.',opts:['haber','a ver'],a:'haber',exp:'Haber es el verbo. A ver = «vamos a ver».'},
+{d:4,t:'choice',regla:'homofonos',q:'Hoy vamos a ___ al delegado de clase.',opts:['votar','botar'],a:'votar',exp:'Votar (con v) es elegir. Botar (con b) es saltar o rebotar.'},
+{d:4,t:'choice',regla:'homofonos',q:'La pelota no deja de ___ por las escaleras.',opts:['botar','votar'],a:'botar',exp:'Botar (con b) es rebotar. Votar (con v) es elegir en unas elecciones.'},
+{d:4,t:'choice',regla:'ll-y',q:'Comimos ___ asado en casa de la abuela.',opts:['pollo','poyo'],a:'pollo',exp:'Pollo (con ll) es el ave. Poyo (con y) es un banco de piedra.'},
+{d:4,t:'choice',regla:'ll-y',q:'Un ___ iluminó el cielo en la tormenta.',opts:['rayo','rallo'],a:'rayo',exp:'Rayo (con y) es el de la tormenta. Rallo (con ll) es del verbo rallar (queso).'},
+{d:4,t:'choice',regla:'ll-y',q:'Se ___ al suelo de tanto reírse.',opts:['cayó','calló'],a:'cayó',exp:'Cayó (con y) es del verbo caer. Calló (con ll) es del verbo callar.'},
+{d:4,t:'choice',regla:'ll-y',q:'El público se ___ cuando empezó la película.',opts:['calló','cayó'],a:'calló',exp:'Calló (con ll) es del verbo callar. Cayó (con y) es del verbo caer.'},
+{d:4,t:'letter',regla:'homofonos',q:'He _CHO un dibujo precioso (verbo hacer)',a:'he',accept:['he'],exp:'Hecho, del verbo hacer, se escribe con h.'},
+{d:4,t:'tf',regla:'homofonos',q:'«Hay» indica que existe algo y «ahí» indica un lugar.',a:true,exp:'Correcto: hay tres gatos / el gato está ahí.'},
+{d:4,t:'tf',regla:'homofonos',q:'«Echo» del verbo echar se escribe sin h.',a:true,exp:'Correcto: echo de menos, echo sal… sin h. Hecho (hacer) con h.'},
+{d:4,t:'find',regla:'homofonos',q:'Toca la palabra mal escrita:',words:['Ahí','muchas','estrellas','esta','noche'],wrong:0,fix:'Hay',exp:'Existe algo → hay (verbo haber). Ahí es un lugar.'},
+{d:4,t:'find',regla:'ll-y',q:'Toca la palabra mal escrita:',words:['Me','gusta','tu','camiseta','de','rallas'],wrong:5,fix:'rayas',exp:'Rayas (líneas) se escribe con y. Rallas es del verbo rallar.'},
+
+// ===== D5 · NIVEL DIOS =====
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ hermano es mayor que yo.',opts:['Mi','Mí'],a:'Mi',exp:'Mi sin tilde es posesivo (mi hermano). Mí con tilde es pronombre (para mí).'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Este regalo es para ___.',opts:['mí','mi'],a:'mí',exp:'Mí con tilde es pronombre (para mí). Mi sin tilde es posesivo (mi casa).'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Me apetece un ___ con limón.',opts:['té','te'],a:'té',exp:'Té con tilde es la bebida. Te sin tilde es pronombre (te quiero).'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ espero a la salida del cole.',opts:['Te','Té'],a:'Te',exp:'Te sin tilde es pronombre. Té con tilde es la bebida.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ amigo vive en otro barrio.',opts:['Tu','Tú'],a:'Tu',exp:'Tu sin tilde es posesivo (tu amigo). Tú con tilde es pronombre (tú vienes).'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ eres muy valiente.',opts:['Tú','Tu'],a:'Tú',exp:'Tú con tilde es pronombre personal. Tu sin tilde es posesivo.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ perro ladra al cartero.',opts:['El','Él'],a:'El',exp:'El sin tilde es artículo (el perro). Él con tilde es pronombre (él corre).'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ llegó el primero a la meta.',opts:['Él','El'],a:'Él',exp:'Él con tilde es pronombre personal. El sin tilde es artículo.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'No ___ la respuesta de este problema.',opts:['sé','se'],a:'sé',exp:'Sé con tilde es del verbo saber (o ser). Se sin tilde es pronombre.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ peina todas las mañanas.',opts:['Se','Sé'],a:'Se',exp:'Se sin tilde es pronombre. Sé con tilde es del verbo saber.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Quiero ___ helado, por favor.',opts:['más','mas'],a:'más',exp:'Más con tilde indica cantidad. Mas sin tilde significa «pero» (poco usado).'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Espero que me ___ una oportunidad.',opts:['dé','de'],a:'dé',exp:'Dé con tilde es del verbo dar. De sin tilde es preposición.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'El collar es ___ plata.',opts:['de','dé'],a:'de',exp:'De sin tilde es preposición. Dé con tilde es del verbo dar.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¿___ hora es?',opts:['Qué','Que'],a:'Qué',exp:'Qué con tilde se usa en preguntas y exclamaciones.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Dice ___ vendrá mañana.',opts:['que','qué'],a:'que',exp:'Que sin tilde no es pregunta ni exclamación.'},
+{d:5,t:'choice',regla:'porque',q:'¿___ no has venido antes?',opts:['Por qué','Porque','Porqué'],a:'Por qué',exp:'Por qué (separado y con tilde) se usa para preguntar.'},
+{d:5,t:'choice',regla:'porque',q:'No fui a clase ___ estaba enfermo.',opts:['porque','por qué','porqué'],a:'porque',exp:'Porque (junto y sin tilde) responde o da la causa.'},
+{d:5,t:'choice',regla:'porque',q:'No entiendo el ___ de su enfado.',opts:['porqué','porque','por qué'],a:'porqué',exp:'El porqué (junto y con tilde) es un sustantivo: el motivo.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'A ___ me encanta leer cómics.',opts:['mí','mi'],a:'mí',exp:'Mí con tilde es pronombre: a mí me encanta.'},
+{d:5,t:'tf',regla:'tilde-diacritica',q:'«Él» con tilde es un pronombre y «el» sin tilde es un artículo.',a:true,exp:'Correcto: él juega / el balón.'},
+{d:5,t:'tf',regla:'porque',q:'«Porqué», junto y con tilde, es un sustantivo: el porqué.',a:true,exp:'Correcto: quiero saber el porqué de tu risa.'},
+{d:5,t:'tf',regla:'tilde-diacritica',q:'«Tu» sin tilde es un pronombre personal.',a:false,exp:'Falso: tu sin tilde es posesivo (tu casa); tú con tilde es el pronombre.'},
+{d:5,t:'find',regla:'tilde-diacritica',q:'Toca la palabra mal escrita:',words:['Tu','eres','mi','mejor','amigo'],wrong:0,fix:'Tú',exp:'Tú, pronombre personal, lleva tilde: tú eres.'},
+{d:5,t:'find',regla:'tilde-diacritica',q:'Toca la palabra mal escrita:',words:['No','se','dónde','está','mi','mochila'],wrong:1,fix:'sé',exp:'Sé, del verbo saber, lleva tilde: no sé dónde…'},
+{d:5,t:'find',regla:'porque',q:'Toca la palabra mal escrita:',words:['Quiero','saber','porque','te','ríes'],wrong:2,fix:'por qué',exp:'En preguntas directas o indirectas se escribe por qué, separado y con tilde.'},
+
+// ============ AMPLIACIÓN DEL BANCO (v1.1) ============
+// ===== D1 · AMPLIACIÓN =====
+{d:1,t:'choice',regla:'m-antes-bp',q:'Nos sentamos a la ___ del árbol.',opts:['sombra','sonbra'],a:'sombra',exp:'Antes de b se escribe m: sombra.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Me duele el ___ de tanto nadar.',opts:['hombro','honbro'],a:'hombro',exp:'Antes de b se escribe m: hombro.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Hicimos la ___ en el supermercado.',opts:['compra','conpra'],a:'compra',exp:'Antes de p se escribe m: compra.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Deja tu cuarto ___ y ordenado.',opts:['limpio','linpio'],a:'limpio',exp:'Antes de p se escribe m: limpio.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Mañana me levantaré ___ para ir de excursión.',opts:['temprano','tenprano'],a:'temprano',exp:'Antes de p se escribe m: temprano.'},
+{d:1,t:'choice',regla:'m-antes-bp',q:'Celebramos mi ___ con una tarta enorme.',opts:['cumpleaños','cunpleaños'],a:'cumpleaños',exp:'Antes de p se escribe m: cumpleaños.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'Antes ___ inglés los martes.',opts:['estudiaba','estudiava'],a:'estudiaba',exp:'La terminación -aba del pretérito imperfecto se escribe con b.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'Desde la ventana ___ pasar los trenes.',opts:['miraba','mirava'],a:'miraba',exp:'La terminación -aba se escribe siempre con b.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'La cometa ___ muy alto.',opts:['volaba','volava'],a:'volaba',exp:'La terminación -aba se escribe siempre con b.'},
+{d:1,t:'choice',regla:'aba-imperfecto',q:'De pequeña ___ castillos en la arena.',opts:['dibujaba','dibujava'],a:'dibujaba',exp:'La terminación -aba se escribe siempre con b.'},
+{d:1,t:'choice',regla:'mayusculas',q:'El río ___ pasa por Zaragoza.',opts:['Ebro','ebro'],a:'Ebro',exp:'Los nombres de ríos son nombres propios: van con mayúscula.'},
+{d:1,t:'choice',regla:'mayusculas',q:'Mis primos viven en ___.',opts:['Teruel','teruel'],a:'Teruel',exp:'Los nombres de ciudades llevan mayúscula inicial.'},
+{d:1,t:'choice',regla:'mayusculas',q:'Este invierno esquiaremos cerca de ___.',opts:['Huesca','huesca'],a:'Huesca',exp:'Los nombres de ciudades llevan mayúscula inicial.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'Se me ha roto la ___ de tenis.',opts:['raqueta','raketa'],a:'raqueta',exp:'El sonido que se escribe con qu: raqueta.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'Merendamos en el ___ del barrio.',opts:['parque','parke'],a:'parque',exp:'El sonido que se escribe con qu: parque.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'La ___ está dulce y roja.',opts:['cereza','zereza'],a:'cereza',exp:'Delante de e y de i se escribe c: cereza.'},
+{d:1,t:'choice',regla:'c-qu-z',q:'Ayudo a poner la mesa en la ___.',opts:['cocina','cozina'],a:'cocina',exp:'Delante de i se escribe c: cocina.'},
+{d:1,t:'choice',regla:'r-rr',q:'El ___ tiene la cola muy peluda.',opts:['zorro','zoro'],a:'zorro',exp:'El sonido fuerte entre vocales se escribe rr: zorro.'},
+{d:1,t:'choice',regla:'r-rr',q:'Hay una fiesta en mi ___.',opts:['barrio','bario'],a:'barrio',exp:'El sonido fuerte entre vocales se escribe rr: barrio.'},
+{d:1,t:'choice',regla:'r-rr',q:'Subimos a la ___ del castillo.',opts:['torre','tore'],a:'torre',exp:'El sonido fuerte entre vocales se escribe rr: torre.'},
+{d:1,t:'choice',regla:'r-rr',q:'Mi hermana toca la ___.',opts:['guitarra','guitara'],a:'guitarra',exp:'El sonido fuerte entre vocales se escribe rr: guitarra.'},
+{d:1,t:'letter',regla:'m-antes-bp',q:'SO_BRA (donde no da el sol)',a:'m',exp:'Antes de b se escribe m: sombra.'},
+{d:1,t:'letter',regla:'m-antes-bp',q:'TE_PRANO (lo contrario de tarde)',a:'m',exp:'Antes de p se escribe m: temprano.'},
+{d:1,t:'letter',regla:'r-rr',q:'GUITA_A (instrumento de cuerda)',a:'rr',exp:'Sonido fuerte entre vocales: guitarra, con rr.'},
+{d:1,t:'letter',regla:'aba-imperfecto',q:'SALU_ABA (ayer, al vecino)',a:'d',accept:['d'],exp:'Saludaba: la terminación -aba se escribe con b, y saludar lleva d.'},
+{d:1,t:'tf',regla:'m-antes-bp',q:'«Sombra» se escribe con m antes de la b.',a:true,exp:'Correcto: antes de b y p siempre va m.'},
+{d:1,t:'tf',regla:'mayusculas',q:'Los días de la semana se escriben con mayúscula.',a:false,exp:'Falso: en español, lunes, martes… van en minúscula.'},
+{d:1,t:'tf',regla:'c-qu-z',q:'«Quemar» se escribe con qu.',a:true,exp:'Correcto: el sonido que se escribe con qu.'},
+{d:1,t:'find',regla:'mayusculas',q:'Toca la palabra mal escrita:',words:['En','agosto','viajaremos','a','teruel'],wrong:4,fix:'Teruel',exp:'Los nombres de ciudades llevan mayúscula: Teruel.'},
+{d:1,t:'find',regla:'m-antes-bp',q:'Toca la palabra mal escrita:',words:['Mi','vecino','sienpre','saluda','al','entrar'],wrong:2,fix:'siempre',exp:'Antes de p se escribe m: siempre.'},
+{d:1,t:'find',regla:'aba-imperfecto',q:'Toca la palabra mal escrita:',words:['El','caracol','asomava','los','cuernos'],wrong:2,fix:'asomaba',exp:'La terminación -aba se escribe con b: asomaba.'},
+{d:1,t:'find',regla:'mayusculas',q:'Toca la palabra mal escrita:',words:['El','perro','de','ana','es','blanco'],wrong:3,fix:'Ana',exp:'Los nombres de persona llevan mayúscula: Ana.'},
+{d:1,t:'find',regla:'r-rr',q:'Toca la palabra mal escrita:',words:['La','tore','del','castillo','es','altísima'],wrong:1,fix:'torre',exp:'Sonido fuerte entre vocales: torre, con rr.'},
+
+// ===== D2 · AMPLIACIÓN =====
+{d:2,t:'choice',regla:'b-v',q:'Vamos a ___ el agua para la pasta.',opts:['hervir','herbir'],a:'hervir',exp:'¡Excepción! Hervir, servir y vivir se escriben con v.'},
+{d:2,t:'choice',regla:'b-v',q:'El camarero va a ___ la cena.',opts:['servir','serbir'],a:'servir',exp:'¡Excepción! Hervir, servir y vivir se escriben con v.'},
+{d:2,t:'choice',regla:'b-v',q:'Voy a ___ mi estuche perdido.',opts:['buscar','vuscar'],a:'buscar',exp:'Las palabras que empiezan por bu-, bur-, bus- se escriben con b.'},
+{d:2,t:'choice',regla:'b-v',q:'Mi ___ hace unos bizcochos riquísimos.',opts:['abuela','avuela'],a:'abuela',exp:'Abuela se escribe con b.'},
+{d:2,t:'choice',regla:'b-v',q:'Se me manchó la ___ blanca.',opts:['blusa','vlusa'],a:'blusa',exp:'Delante de l (bl) siempre se escribe b: blusa.'},
+{d:2,t:'choice',regla:'b-v',q:'Mi perro es muy ___ y juguetón.',opts:['activo','actibo'],a:'activo',exp:'Los adjetivos terminados en -ivo, -iva se escriben con v: activo.'},
+{d:2,t:'choice',regla:'b-v',q:'Marta destaca por su ___.',opts:['amabilidad','amavilidad'],a:'amabilidad',exp:'Las palabras terminadas en -bilidad se escriben con b (excepto movilidad y civilidad).'},
+{d:2,t:'choice',regla:'b-v',q:'El ___ del club dio un discurso.',opts:['vicepresidente','bicepresidente'],a:'vicepresidente',exp:'El prefijo vice- se escribe con v.'},
+{d:2,t:'choice',regla:'g-j',q:'Mi madre habló con su ___ del trabajo.',opts:['jefe','gefe'],a:'jefe',exp:'Jefe se escribe con j.'},
+{d:2,t:'choice',regla:'g-j',q:'La ___ tiene el cuello larguísimo.',opts:['jirafa','girafa'],a:'jirafa',exp:'Jirafa se escribe con j.'},
+{d:2,t:'choice',regla:'g-j',q:'Había mucha ___ en la plaza.',opts:['gente','jente'],a:'gente',exp:'Gente se escribe con g.'},
+{d:2,t:'choice',regla:'g-j',q:'Esta ___ de la foto está borrosa.',opts:['imagen','imajen'],a:'imagen',exp:'Las palabras terminadas en -gen se escriben con g: imagen, origen.'},
+{d:2,t:'choice',regla:'g-j',q:'Es un mensaje muy ___.',opts:['urgente','urjente'],a:'urgente',exp:'Las palabras con -gente se escriben con g: urgente, inteligente.'},
+{d:2,t:'choice',regla:'g-j',q:'Llevé el reloj a la ___.',opts:['relojería','relogería'],a:'relojería',exp:'Las palabras terminadas en -jería se escriben con j: relojería.'},
+{d:2,t:'choice',regla:'h',q:'El ratón se escondió en un ___ de la pared.',opts:['hueco','ueco'],a:'hueco',exp:'Las palabras que empiezan por hue- llevan h: hueco.'},
+{d:2,t:'choice',regla:'h',q:'Mi abuelo cultiva tomates en el ___.',opts:['huerto','uerto'],a:'huerto',exp:'Las palabras que empiezan por hue- llevan h: huerto.'},
+{d:2,t:'choice',regla:'h',q:'Ponme ___ en el refresco, por favor.',opts:['hielo','ielo'],a:'hielo',exp:'Las palabras que empiezan por hie- llevan h: hielo.'},
+{d:2,t:'choice',regla:'h',q:'La verja del parque es de ___.',opts:['hierro','ierro'],a:'hierro',exp:'Las palabras que empiezan por hie- llevan h: hierro.'},
+{d:2,t:'choice',regla:'h',q:'Después de la lluvia, el bosque está ___.',opts:['húmedo','úmedo'],a:'húmedo',exp:'Las palabras que empiezan por hum- + vocal llevan h: húmedo.'},
+{d:2,t:'choice',regla:'h',q:'La ___ carga hojas enormes.',opts:['hormiga','ormiga'],a:'hormiga',exp:'Hormiga se escribe con h.'},
+{d:2,t:'choice',regla:'h',q:'___ es mi cumpleaños.',opts:['Hoy','Oy'],a:'Hoy',exp:'Hoy se escribe con h.'},
+{d:2,t:'letter',regla:'b-v',q:'HER_IR (calentar agua hasta que burbujee)',a:'v',exp:'Hervir es excepción de los verbos en -bir: se escribe con v.'},
+{d:2,t:'letter',regla:'b-v',q:'A_UELA (la madre de tu madre)',a:'b',exp:'Abuela se escribe con b.'},
+{d:2,t:'letter',regla:'g-j',q:'IMA_EN (foto o dibujo)',a:'g',exp:'Las palabras terminadas en -gen se escriben con g: imagen.'},
+{d:2,t:'letter',regla:'g-j',q:'RELO_ERÍA (tienda de relojes)',a:'j',exp:'Las terminadas en -jería se escriben con j: relojería.'},
+{d:2,t:'letter',regla:'h',q:'_IELO (agua congelada)',a:'h',exp:'Las palabras que empiezan por hie- llevan h: hielo.'},
+{d:2,t:'letter',regla:'h',q:'_ORMIGA (insecto muy trabajador)',a:'h',exp:'Hormiga se escribe con h.'},
+{d:2,t:'tf',regla:'h',q:'Las palabras que empiezan por hue- se escriben con h.',a:true,exp:'Correcto: hueso, huevo, huerto, hueco…'},
+{d:2,t:'tf',regla:'b-v',q:'«Hervir» se escribe con b.',a:false,exp:'Falso: hervir, servir y vivir son las excepciones con v de los verbos en -bir.'},
+{d:2,t:'tf',regla:'g-j',q:'Las palabras terminadas en -aje se escriben con j.',a:true,exp:'Correcto: viaje, garaje, paisaje…'},
+{d:2,t:'find',regla:'b-v',q:'Toca la palabra mal escrita:',words:['Los','pájaros','buelan','hacia','el','sur'],wrong:2,fix:'vuelan',exp:'El verbo volar se escribe con v: vuelan.'},
+{d:2,t:'find',regla:'h',q:'Toca la palabra mal escrita:',words:['Compramos','uevos','en','el','mercado'],wrong:1,fix:'huevos',exp:'Las palabras que empiezan por hue- llevan h: huevos.'},
+{d:2,t:'find',regla:'g-j',q:'Toca la palabra mal escrita:',words:['Tengo','que','correjir','el','examen'],wrong:2,fix:'corregir',exp:'Los verbos en -gir se escriben con g: corregir.'},
+{d:2,t:'find',regla:'b-v',q:'Toca la palabra mal escrita:',words:['Bebo','un','baso','de','agua','fresca'],wrong:2,fix:'vaso',exp:'Vaso (recipiente) se escribe con v.'},
+
+// ===== D3 · AMPLIACIÓN =====
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['médico','medico'],a:'médico',exp:'Médico es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['pájaro','pajaro'],a:'pájaro',exp:'Pájaro es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['rápido','rapido'],a:'rápido',exp:'Rápido es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['número','numero'],a:'número',exp:'Número (la cifra) es esdrújula: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['cámara','camara'],a:'cámara',exp:'Cámara es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['teléfono','telefono'],a:'teléfono',exp:'Teléfono es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['simpático','simpatico'],a:'simpático',exp:'Simpático es esdrújula: siempre lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['difícil','dificil'],a:'difícil',exp:'Difícil es llana terminada en l: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['azúcar','azucar'],a:'azúcar',exp:'Azúcar es llana terminada en r: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['césped','cesped'],a:'césped',exp:'Césped es llana terminada en d: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['álbum','album'],a:'álbum',exp:'Álbum es llana terminada en m: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['carácter','caracter'],a:'carácter',exp:'Carácter es llana terminada en r: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['jamás','jamas'],a:'jamás',exp:'Jamás es aguda terminada en s: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['además','ademas'],a:'además',exp:'Además es aguda terminada en s: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['corazón','corazon'],a:'corazón',exp:'Corazón es aguda terminada en n: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['camión','camion'],a:'camión',exp:'Camión es aguda terminada en n: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['autobús','autobus'],a:'autobús',exp:'Autobús es aguda terminada en s: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['inglés','ingles'],a:'inglés',exp:'Inglés (el idioma) es aguda terminada en s: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['jardín','jardin'],a:'jardín',exp:'Jardín es aguda terminada en n: lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['joven','jóven'],a:'joven',exp:'¡Trampa! Joven es llana terminada en n: NO lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['examen','exámen'],a:'examen',exp:'¡Trampa! Examen es llana terminada en n: NO lleva tilde (pero exámenes sí).'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['margen','márgen'],a:'margen',exp:'Margen es llana terminada en n: NO lleva tilde.'},
+{d:3,t:'choice',regla:'tildes-generales',q:'¿Cuál está bien escrita?',opts:['fútbol','futbol'],a:'fútbol',exp:'Fútbol es llana terminada en l: lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['oír','oir'],a:'oír',exp:'Oír tiene hiato (o-í): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['reír','reir'],a:'reír',exp:'Reír tiene hiato (e-í): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['frío','frio'],a:'frío',exp:'Frío tiene hiato (í-o): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['tío','tio'],a:'tío',exp:'Tío tiene hiato (í-o): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['búho','buho'],a:'búho',exp:'Búho tiene hiato (ú-o): la u tónica lleva tilde (¡y la h no lo impide!).'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['maíz','maiz'],a:'maíz',exp:'Maíz tiene hiato (a-í): la i tónica lleva tilde.'},
+{d:3,t:'choice',regla:'hiatos-diptongos',q:'¿Cuál está bien escrita?',opts:['raíz','raiz'],a:'raíz',exp:'Raíz tiene hiato (a-í): la i tónica lleva tilde.'},
+{d:3,t:'tf',regla:'tildes-generales',q:'Las palabras llanas llevan tilde cuando NO terminan en n, s o vocal.',a:true,exp:'Correcto: árbol, lápiz, fácil… llevan tilde; mesa, examen… no.'},
+{d:3,t:'tf',regla:'tildes-generales',q:'«Fútbol» lleva tilde porque es llana terminada en l.',a:true,exp:'Correcto: las llanas que no acaban en n, s o vocal llevan tilde.'},
+{d:3,t:'tf',regla:'hiatos-diptongos',q:'«Búho» no lleva tilde porque tiene h.',a:false,exp:'Falso: la h no impide el hiato; búho lleva tilde en la ú.'},
+{d:3,t:'find',regla:'tildes-generales',q:'Toca la palabra mal escrita:',words:['El','medico','me','curó','la','herida'],wrong:1,fix:'médico',exp:'Médico es esdrújula: siempre lleva tilde.'},
+{d:3,t:'find',regla:'hiatos-diptongos',q:'Toca la palabra mal escrita:',words:['Mi','tio','vive','en','Huesca'],wrong:1,fix:'tío',exp:'Tío tiene hiato: la i tónica lleva tilde.'},
+{d:3,t:'find',regla:'tildes-generales',q:'Toca la palabra mal escrita:',words:['El','autobus','llega','a','las','ocho'],wrong:1,fix:'autobús',exp:'Autobús es aguda terminada en s: lleva tilde.'},
+
+// ===== D4 · AMPLIACIÓN =====
+{d:4,t:'choice',regla:'homofonos',q:'Vamos ___ casa de los abuelos.',opts:['a','ha'],a:'a',exp:'A sin h es preposición. Ha con h es del verbo haber (ha comido).'},
+{d:4,t:'choice',regla:'homofonos',q:'Marta ___ terminado los deberes.',opts:['ha','a'],a:'ha',exp:'Ha con h es del verbo haber. A sin h es preposición.'},
+{d:4,t:'choice',regla:'homofonos',q:'Te espero ___ las cinco.',opts:['hasta','asta'],a:'hasta',exp:'Hasta (preposición) lleva h. Asta es el cuerno o el palo de la bandera.'},
+{d:4,t:'choice',regla:'homofonos',q:'El ciervo tiene un ___ rota.',opts:['asta','hasta'],a:'asta',exp:'Asta sin h es el cuerno. Hasta con h es la preposición.'},
+{d:4,t:'choice',regla:'homofonos',q:'Las ___ del estanque llegan a la orilla.',opts:['ondas','hondas'],a:'ondas',exp:'Onda sin h es la del agua. Honda con h significa profunda.'},
+{d:4,t:'choice',regla:'homofonos',q:'La piscina es muy ___ por esta parte.',opts:['honda','onda'],a:'honda',exp:'Honda con h significa profunda. Onda sin h es la del agua.'},
+{d:4,t:'choice',regla:'homofonos',q:'De haberlo sabido, ___ venido antes.',opts:['habría','abría'],a:'habría',exp:'Habría es del verbo haber. Abría es del verbo abrir.'},
+{d:4,t:'choice',regla:'homofonos',q:'Cada mañana la panadera ___ la tienda.',opts:['abría','habría'],a:'abría',exp:'Abría es del verbo abrir. Habría es del verbo haber.'},
+{d:4,t:'choice',regla:'homofonos',q:'Mi abuela es muy ___: lo sabe todo.',opts:['sabia','savia'],a:'sabia',exp:'Sabia con b es quien sabe mucho. Savia con v es el líquido de las plantas.'},
+{d:4,t:'choice',regla:'homofonos',q:'La ___ recorre el tronco del árbol.',opts:['savia','sabia'],a:'savia',exp:'Savia con v es el líquido de las plantas. Sabia con b es quien sabe mucho.'},
+{d:4,t:'choice',regla:'homofonos',q:'El paisaje desde la cima era muy ___.',opts:['bello','vello'],a:'bello',exp:'Bello con b significa bonito. Vello con v es el pelillo del cuerpo.'},
+{d:4,t:'choice',regla:'homofonos',q:'El ___ del brazo se eriza con el frío.',opts:['vello','bello'],a:'vello',exp:'Vello con v es el pelillo del cuerpo. Bello con b significa bonito.'},
+{d:4,t:'choice',regla:'homofonos',q:'El fotógrafo va a ___ las fotos del viaje.',opts:['revelar','rebelar'],a:'revelar',exp:'Revelar (fotos o un secreto) con v. Rebelarse (protestar) con b.'},
+{d:4,t:'choice',regla:'homofonos',q:'¿A qué hora ___ a casa?',opts:['vienes','bienes'],a:'vienes',exp:'Vienes es del verbo venir. Bienes con b son las posesiones.'},
+{d:4,t:'choice',regla:'homofonos',q:'La familia guardó sus ___ en el banco.',opts:['bienes','vienes'],a:'bienes',exp:'Bienes con b son las posesiones. Vienes es del verbo venir.'},
+{d:4,t:'choice',regla:'ll-y',q:'Espero que ___ aprobado el examen.',opts:['haya','halla'],a:'haya',exp:'Haya es del verbo haber. Halla es del verbo hallar (encontrar).'},
+{d:4,t:'choice',regla:'ll-y',q:'El detective ___ nuevas pistas.',opts:['halla','haya'],a:'halla',exp:'Halla es del verbo hallar (encontrar). Haya es del verbo haber.'},
+{d:4,t:'choice',regla:'ll-y',q:'Cruzamos el ___ saltando de piedra en piedra.',opts:['arroyo','arrollo'],a:'arroyo',exp:'Arroyo con y es el riachuelo. Arrollo con ll es del verbo arrollar.'},
+{d:4,t:'choice',regla:'ll-y',q:'Saltó la ___ del jardín.',opts:['valla','vaya','baya'],a:'valla',exp:'Valla con ll es la cerca. Vaya es del verbo ir y baya es un fruto.'},
+{d:4,t:'choice',regla:'ll-y',q:'¡___ gol ha marcado Vero!',opts:['Vaya','Valla','Baya'],a:'Vaya',exp:'Vaya es del verbo ir (y exclamación). Valla es la cerca y baya el fruto.'},
+{d:4,t:'choice',regla:'ll-y',q:'El arándano es una ___ pequeña y azul.',opts:['baya','valla','vaya'],a:'baya',exp:'Baya con b y con y es el fruto. Valla es la cerca y vaya, del verbo ir.'},
+{d:4,t:'choice',regla:'ll-y',q:'Voy a ___ queso para los macarrones.',opts:['rallar','rayar'],a:'rallar',exp:'Rallar con ll es desmenuzar con el rallador. Rayar con y es hacer rayas.'},
+{d:4,t:'choice',regla:'ll-y',q:'No quiero ___ la mesa con el cuchillo.',opts:['rayar','rallar'],a:'rayar',exp:'Rayar con y es hacer rayas o marcas. Rallar con ll es lo del queso.'},
+{d:4,t:'letter',regla:'homofonos',q:'_ASTA luego (nos vemos pronto)',a:'h',exp:'Hasta (preposición) se escribe con h: hasta luego.'},
+{d:4,t:'tf',regla:'homofonos',q:'«Ha» del verbo haber se escribe con h: María ha comido.',a:true,exp:'Correcto: ha comido (haber) con h; voy a casa (preposición) sin h.'},
+{d:4,t:'tf',regla:'homofonos',q:'«Savia» con v es una persona que sabe mucho.',a:false,exp:'Falso: savia con v es el líquido de las plantas; sabia con b es quien sabe.'},
+{d:4,t:'tf',regla:'ll-y',q:'«Vaya» del verbo ir y «valla» (la cerca) suenan igual pero se escriben distinto.',a:true,exp:'Correcto: son homófonos; ¡vaya susto! / saltó la valla.'},
+{d:4,t:'find',regla:'homofonos',q:'Toca la palabra mal escrita:',words:['Emos','llegado','los','primeros'],wrong:0,fix:'Hemos',exp:'Hemos, del verbo haber, se escribe con h.'},
+{d:4,t:'find',regla:'homofonos',q:'Toca la palabra mal escrita:',words:['Voy','ha','comprar','el','pan'],wrong:1,fix:'a',exp:'Voy a comprar: a es preposición y no lleva h.'},
+{d:4,t:'find',regla:'ll-y',q:'Toca la palabra mal escrita:',words:['Saltamos','la','baya','del','huerto'],wrong:2,fix:'valla',exp:'La cerca es la valla, con v y ll. Baya es un fruto.'},
+{d:4,t:'find',regla:'homofonos',q:'Toca la palabra mal escrita:',words:['No','ay','nadie','en','el','gimnasio'],wrong:1,fix:'hay',exp:'Existe algo → hay, del verbo haber. Ay es una exclamación.'},
+
+// ===== D5 · AMPLIACIÓN =====
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¿___ vienes a mi fiesta?',opts:['Cuándo','Cuando'],a:'Cuándo',exp:'Cuándo lleva tilde en preguntas y exclamaciones.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Llegaré ___ termine de estudiar.',opts:['cuando','cuándo'],a:'cuando',exp:'Cuando sin tilde no es pregunta ni exclamación.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¿___ está mi mochila?',opts:['Dónde','Donde'],a:'Dónde',exp:'Dónde lleva tilde en las preguntas.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'La casa ___ vivo tiene jardín.',opts:['donde','dónde'],a:'donde',exp:'Donde sin tilde no es pregunta: la casa donde vivo.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¿___ has hecho ese truco de magia?',opts:['Cómo','Como'],a:'Cómo',exp:'Cómo lleva tilde en preguntas y exclamaciones.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ fruta todos los días.',opts:['Como','Cómo'],a:'Como',exp:'Como sin tilde (del verbo comer o comparación) no lleva tilde.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¿___ ha llamado por teléfono?',opts:['Quién','Quien'],a:'Quién',exp:'Quién lleva tilde en las preguntas.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Fue mi prima ___ me avisó.',opts:['quien','quién'],a:'quien',exp:'Quien sin tilde no es pregunta: fue ella quien me avisó.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¿___ cromos te quedan por pegar?',opts:['Cuántos','Cuantos'],a:'Cuántos',exp:'Cuántos lleva tilde en las preguntas.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'¡___ bien lo pasamos ayer!',opts:['Qué','Que'],a:'Qué',exp:'Qué lleva tilde en las exclamaciones.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ no ha llegado el tren.',opts:['Aún','Aun'],a:'Aún',exp:'Aún con tilde significa todavía. Aun sin tilde significa incluso.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ así, lo intentaré otra vez.',opts:['Aun','Aún'],a:'Aun',exp:'Aun sin tilde significa incluso: aun así. Aún con tilde es todavía.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'—¿Quieres postre? —___, gracias.',opts:['Sí','Si'],a:'Sí',exp:'Sí de afirmación lleva tilde. Si condicional no la lleva.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ llueve, no habrá recreo en el patio.',opts:['Si','Sí'],a:'Si',exp:'Si condicional no lleva tilde: si llueve… Sí de afirmación sí la lleva.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Contestó que ___ con la cabeza.',opts:['sí','si'],a:'sí',exp:'Sí de afirmación lleva tilde.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Fui al cine con ___ y con su hermana.',opts:['él','el'],a:'él',exp:'Él con tilde es pronombre: con él. El sin tilde es artículo.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ decides a qué jugamos hoy.',opts:['Tú','Tu'],a:'Tú',exp:'Tú con tilde es pronombre personal: tú decides.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'___ profesora toca el piano genial.',opts:['Mi','Mí'],a:'Mi',exp:'Mi sin tilde es posesivo: mi profesora. Mí con tilde es pronombre.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Ya ___ montar en bici sin ruedines.',opts:['sé','se'],a:'sé',exp:'Sé con tilde es del verbo saber: ya sé montar.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Cuando el manzano ___ frutos, los recogeremos.',opts:['dé','de'],a:'dé',exp:'Dé con tilde es del verbo dar. De sin tilde es preposición.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'En Inglaterra beben mucho ___ a las cinco.',opts:['té','te'],a:'té',exp:'Té con tilde es la bebida. Te sin tilde es pronombre.'},
+{d:5,t:'choice',regla:'tilde-diacritica',q:'Dos ___ dos son cuatro.',opts:['más','mas'],a:'más',exp:'Más con tilde indica suma o cantidad. Mas sin tilde significa «pero».'},
+{d:5,t:'choice',regla:'porque',q:'Me quedo en casa ___ está lloviendo.',opts:['porque','por qué','porqué'],a:'porque',exp:'Porque (junto y sin tilde) da la causa o la respuesta.'},
+{d:5,t:'choice',regla:'porque',q:'¿Me dices ___ estás enfadado conmigo?',opts:['por qué','porque','porqué'],a:'por qué',exp:'En preguntas (también indirectas) se escribe por qué, separado y con tilde.'},
+{d:5,t:'choice',regla:'porque',q:'Cada norma del cole tiene su ___.',opts:['porqué','porque','por qué'],a:'porqué',exp:'El porqué (junto y con tilde) es un sustantivo: el motivo.'},
+{d:5,t:'choice',regla:'porque',q:'¿___ te ríes tanto en clase?',opts:['Por qué','Porqué','Porque'],a:'Por qué',exp:'Para preguntar: por qué, separado y con tilde.'},
+{d:5,t:'tf',regla:'tilde-diacritica',q:'«Sí» de afirmación lleva tilde.',a:true,exp:'Correcto: sí, quiero / si llueve (condición, sin tilde).'},
+{d:5,t:'tf',regla:'tilde-diacritica',q:'«Aún» con tilde significa «todavía».',a:true,exp:'Correcto: aún no he terminado = todavía no he terminado.'},
+{d:5,t:'tf',regla:'tilde-diacritica',q:'Los interrogativos qué, quién, cómo y dónde llevan tilde en las preguntas.',a:true,exp:'Correcto: ¿qué?, ¿quién?, ¿cómo?, ¿dónde? siempre con tilde.'},
+{d:5,t:'tf',regla:'tilde-diacritica',q:'«Si» condicional lleva tilde.',a:false,exp:'Falso: si llueve… va sin tilde; sí de afirmación lleva tilde.'},
+{d:5,t:'find',regla:'tilde-diacritica',q:'Toca la palabra mal escrita:',words:['Aun','no','he','terminado','la','tarea'],wrong:0,fix:'Aún',exp:'Aún = todavía, con tilde: aún no he terminado.'},
+{d:5,t:'find',regla:'tilde-diacritica',q:'Toca la palabra mal escrita:',words:['¿Donde','está','la','biblioteca?'],wrong:0,fix:'¿Dónde',exp:'Dónde lleva tilde en las preguntas.'},
+{d:5,t:'find',regla:'tilde-diacritica',q:'Toca la palabra mal escrita:',words:['El','te','de','la','abuela','huele','genial'],wrong:1,fix:'té',exp:'Té (la bebida) lleva tilde: el té de la abuela.'},
+{d:5,t:'find',regla:'tilde-diacritica',q:'Toca la palabra mal escrita:',words:['Si,','me','apunto','a','la','excursión'],wrong:0,fix:'Sí,',exp:'Sí de afirmación lleva tilde.'},
+
+// ===== D6 · LEYENDA (dificultad alta) =====
+{d:6,t:'choice',regla:'juntas-separadas',q:'No quiero agua, ___ zumo de naranja.',opts:['sino','si no'],a:'sino',exp:'Sino (junto) es una conjunción: no esto, sino aquello. Si no (separado) expresa condición.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'___ estudias, no aprobarás el examen.',opts:['Si no','Sino'],a:'Si no',exp:'Si no (separado) plantea una condición. Sino (junto) es conjunción.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'Mi hermana ___ quiere venir a la fiesta.',opts:['también','tan bien'],a:'también',exp:'También (junto) significa además. Tan bien (separado) indica lo bien que se hace algo.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'Canta ___ que parece una profesional.',opts:['tan bien','también'],a:'tan bien',exp:'Tan bien (separado) expresa cómo de bien. También (junto) significa además.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'Recoge tú; los ___ ya se han marchado.',opts:['demás','de más'],a:'demás',exp:'Demás (junto) significa los otros, el resto. De más (separado) significa de sobra.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'Me has dado dos euros ___.',opts:['de más','demás'],a:'de más',exp:'De más (separado) significa de sobra. Demás (junto) significa los otros.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'Ya has terminado los deberes, ___ vámonos al parque.',opts:['conque','con qué'],a:'conque',exp:'Conque (junto) significa así que. Con qué (separado) sirve para preguntar.'},
+{d:6,t:'choice',regla:'juntas-separadas',q:'¿___ has dibujado este cómic tan chulo?',opts:['con qué','conque'],a:'con qué',exp:'Con qué (separado, con tilde) sirve para preguntar. Conque (junto) significa así que.'},
+{d:6,t:'choice',regla:'h-intercalada',q:'Duermo abrazado a una ___ blandita.',opts:['almohada','almoada'],a:'almohada',exp:'Almohada lleva una h intercalada, aunque no se pronuncie.'},
+{d:6,t:'choice',regla:'h-intercalada',q:'La ___ es naranja y muy crujiente.',opts:['zanahoria','zanaoria'],a:'zanahoria',exp:'Zanahoria lleva una h intercalada.'},
+{d:6,t:'choice',regla:'h-intercalada',q:'Está ___ pisar el césped del parque.',opts:['prohibido','proibido'],a:'prohibido',exp:'Prohibido lleva una h intercalada (de prohibir).'},
+{d:6,t:'choice',regla:'h-intercalada',q:'Me encantan los ___ con chocolate.',opts:['cacahuetes','cacauetes'],a:'cacahuetes',exp:'Cacahuete lleva una h intercalada.'},
+{d:6,t:'choice',regla:'cc-c',q:'Vamos por la ___ correcta hacia el museo.',opts:['dirección','direción'],a:'dirección',exp:'Dirección se escribe con cc (piensa en directo, director).'},
+{d:6,t:'choice',regla:'cc-c',q:'Guardo mi ___ de cromos en un álbum.',opts:['colección','coleción'],a:'colección',exp:'Colección se escribe con cc (piensa en coleccionar).'},
+{d:6,t:'choice',regla:'cc-c',q:'Sentí una gran ___ al ganar el partido.',opts:['emoción','emocción'],a:'emoción',exp:'¡Ojo! Emoción se escribe con una sola c (no toda -ción lleva cc).'},
+{d:6,t:'choice',regla:'x-s',q:'Sacó un ___ en el examen de mates.',opts:['excelente','ecelente'],a:'excelente',exp:'Excelente se escribe con x.'},
+{d:6,t:'choice',regla:'x-s',q:'El mago hizo un truco ___.',opts:['espectacular','expectacular'],a:'espectacular',exp:'Espectacular se escribe con s (viene de espectáculo).'},
+{d:6,t:'choice',regla:'x-s',q:'Mi primo es un ___ en videojuegos.',opts:['experto','esperto'],a:'experto',exp:'Experto se escribe con x.'},
+{d:6,t:'choice',regla:'g-j',q:'El ___ le da un sabor especial al postre.',opts:['jengibre','gengibre'],a:'jengibre',exp:'Jengibre se escribe con j.'},
+{d:6,t:'choice',regla:'g-j',q:'Apunta la cita del dentista en la ___.',opts:['agenda','ajenda'],a:'agenda',exp:'Agenda se escribe con g.'},
+{d:6,t:'choice',regla:'b-v',q:'Espera a que ___ el agua para echar la pasta.',opts:['hierva','hierba'],a:'hierva',exp:'Hierva (del verbo hervir) con v. Hierba (la planta) con b: son homófonas.'},
+{d:6,t:'choice',regla:'b-v',q:'Es ___ que dos más dos son cuatro.',opts:['obvio','obio'],a:'obvio',exp:'Obvio se escribe con b y luego v.'},
+{d:6,t:'letter',regla:'h-intercalada',q:'PRO_IBIDO (que no se puede hacer)',a:'h',exp:'Prohibido lleva una h intercalada.'},
+{d:6,t:'letter',regla:'cc-c',q:'DIRE_IÓN (el rumbo que llevas)',a:'cc',exp:'Dirección se escribe con cc (directo, director).'},
+{d:6,t:'tf',regla:'juntas-separadas',q:'«Sino» junto es una conjunción; «si no» separado expresa una condición.',a:true,exp:'Correcto: no es rojo, sino azul / si no llueve, saldremos.'},
+{d:6,t:'tf',regla:'juntas-separadas',q:'«También» y «tan bien» significan exactamente lo mismo.',a:false,exp:'Falso: también = además; tan bien = de forma muy buena.'},
+{d:6,t:'find',regla:'h-intercalada',q:'Toca la palabra mal escrita:',words:['Pon','la','almoada','en','la','cama'],wrong:2,fix:'almohada',exp:'Almohada lleva una h intercalada.'},
+{d:6,t:'find',regla:'x-s',q:'Toca la palabra mal escrita:',words:['Saqué','un','ecelente','en','el','dictado'],wrong:2,fix:'excelente',exp:'Excelente se escribe con x.'},
+{d:6,t:'find',regla:'cc-c',q:'Toca la palabra mal escrita:',words:['Vamos','en','la','direción','correcta'],wrong:3,fix:'dirección',exp:'Dirección se escribe con cc.'},
+
+// ===== D7 · GALÁCTICO / INMORTAL (dificultad máxima) =====
+{d:7,t:'choice',regla:'tildes-verbales',q:'Ayer mi equipo ___ un partidazo.',opts:['practicó','practico','práctico'],a:'practicó',exp:'Practicó (él, ayer) es aguda y lleva tilde. Practico (yo, hoy) no; práctico (útil) es esdrújula.'},
+{d:7,t:'choice',regla:'tildes-verbales',q:'Este cuaderno es muy ___ para viajar.',opts:['práctico','practico','practicó'],a:'práctico',exp:'Práctico (útil) es esdrújula: siempre lleva tilde.'},
+{d:7,t:'choice',regla:'tildes-verbales',q:'Yo ___ natación los lunes.',opts:['practico','practicó','práctico'],a:'practico',exp:'Practico (yo, presente) es llana terminada en vocal: no lleva tilde.'},
+{d:7,t:'choice',regla:'tildes-verbales',q:'El ___ desfiló por la avenida.',opts:['ejército','ejercito'],a:'ejército',exp:'Ejército (el sustantivo) es esdrújula y lleva tilde.'},
+{d:7,t:'choice',regla:'hiatos-diptongos',q:'La serie ___ la próxima semana.',opts:['continúa','continua'],a:'continúa',exp:'Continúa (verbo, él continúa) lleva tilde por el hiato. Continua (adjetivo) no.'},
+{d:7,t:'choice',regla:'monosilabos',q:'Escribe tu nombre y apellido con un ___.',opts:['guion','guión'],a:'guion',exp:'Guion es monosílabo a efectos de tilde: se escribe sin ella (norma actual de la RAE).'},
+{d:7,t:'choice',regla:'monosilabos',q:'Ayer ___ una peli genial en el cine.',opts:['vio','vió'],a:'vio',exp:'Vio es monosílabo: los monosílabos no llevan tilde (salvo la diacrítica).'},
+{d:7,t:'choice',regla:'monosilabos',q:'Al final todo ___ estupendo.',opts:['fue','fué'],a:'fue',exp:'Fue es monosílabo: no lleva tilde.'},
+{d:7,t:'choice',regla:'monosilabos',q:'Mi abuela me ___ un abrazo enorme.',opts:['dio','dió'],a:'dio',exp:'Dio es monosílabo: no lleva tilde.'},
+{d:7,t:'choice',regla:'homofonos',q:'Voy a ___ un botón que se ha caído.',opts:['coser','cocer'],a:'coser',exp:'Coser (con hilo y aguja) con s. Cocer (cocinar) con c.'},
+{d:7,t:'choice',regla:'homofonos',q:'Hay que ___ las patatas veinte minutos.',opts:['cocer','coser'],a:'cocer',exp:'Cocer (cocinar en agua) con c. Coser (con aguja) con s.'},
+{d:7,t:'choice',regla:'homofonos',q:'Te voy a dar un buen ___.',opts:['consejo','concejo'],a:'consejo',exp:'Consejo (recomendación) con s. Concejo (ayuntamiento) con c.'},
+{d:7,t:'choice',regla:'homofonos',q:'Voy a ___ un vídeo con el móvil.',opts:['grabar','gravar'],a:'grabar',exp:'Grabar (registrar sonido o imagen) con b. Gravar con v es poner un impuesto.'},
+{d:7,t:'choice',regla:'homofonos',q:'El mago no quiso ___ su secreto.',opts:['revelar','rebelar'],a:'revelar',exp:'Revelar (descubrir algo, o fotos) con v. Rebelarse (protestar) con b.'},
+{d:7,t:'choice',regla:'homofonos',q:'Me gusta ___ las páginas del cómic antes de leerlo.',opts:['hojear','ojear'],a:'hojear',exp:'Hojear (pasar las hojas) con h. Ojear (mirar rápido) sin h.'},
+{d:7,t:'choice',regla:'homofonos',q:'Tiene que ___ una explicación para todo esto.',opts:['haber','a ver'],a:'haber',exp:'Haber es el verbo. A ver equivale a «vamos a ver».'},
+{d:7,t:'choice',regla:'homofonos',q:'Los niños han ___ un iglú con nieve.',opts:['hecho','echo'],a:'hecho',exp:'Hecho (del verbo hacer) con h. Echo (del verbo echar) sin h.'},
+{d:7,t:'choice',regla:'adverbios-mente',q:'Resolvió el problema ___.',opts:['fácilmente','facilmente'],a:'fácilmente',exp:'Si el adjetivo lleva tilde (fácil), el adverbio en -mente la conserva: fácilmente.'},
+{d:7,t:'choice',regla:'adverbios-mente',q:'El coche arrancó ___.',opts:['rápidamente','rapidamente'],a:'rápidamente',exp:'Rápido lleva tilde, así que rápidamente también la conserva.'},
+{d:7,t:'choice',regla:'juntas-separadas',q:'___ me gustan las pelis de aventuras.',opts:['Sobre todo','Sobretodo'],a:'Sobre todo',exp:'Sobre todo (especialmente) va separado. Sobretodo junto es un abrigo.'},
+{d:7,t:'letter',regla:'homofonos',q:'CO_ER un botón (con hilo y aguja)',a:'s',exp:'Coser, con hilo y aguja, se escribe con s.'},
+{d:7,t:'letter',regla:'homofonos',q:'RE_ELAR las fotos (descubrir la imagen)',a:'v',exp:'Revelar (fotos o un secreto) se escribe con v.'},
+{d:7,t:'tf',regla:'monosilabos',q:'«Vio», «fue» y «dio» no llevan tilde por ser monosílabos.',a:true,exp:'Correcto: los monosílabos no se acentúan (salvo la tilde diacrítica).'},
+{d:7,t:'tf',regla:'homofonos',q:'«Grabar» un vídeo se escribe con v.',a:false,exp:'Falso: grabar (registrar) con b; gravar con v es poner un impuesto.'},
+{d:7,t:'tf',regla:'adverbios-mente',q:'Los adverbios en -mente conservan la tilde del adjetivo: fácil → fácilmente.',a:true,exp:'Correcto: rápido→rápidamente, cortés→cortésmente.'},
+{d:7,t:'find',regla:'homofonos',q:'Toca la palabra mal escrita:',words:['Tengo','que','cocer','un','botón'],wrong:2,fix:'coser',exp:'Coser un botón (con aguja) se escribe con s.'},
+{d:7,t:'find',regla:'homofonos',q:'Toca la palabra mal escrita:',words:['El','mago','va','a','rebelar','el','truco'],wrong:4,fix:'revelar',exp:'Revelar (descubrir algo) se escribe con v.'},
+{d:7,t:'find',regla:'tildes-verbales',q:'Toca la palabra mal escrita:',words:['Ese','invento','es','muy','practico'],wrong:4,fix:'práctico',exp:'Práctico (útil) es esdrújula: lleva tilde.'},
+];
+BANCO.forEach((p,i)=>p.id='q'+i);
+
+/* ---------------- ESTADO ---------------- */
+let S = null;          // GameState
+let timerInt = null;
+let sonidoOn = true;
+let audioCtx = null;
+
+function nuevoEstado(){
+  return {
+    nivel:1, aciertosNivel:0, vidas:CONFIG.vidasIniciales,
+    puntos:0, racha:0, mejorRacha:0, aciertosTotales:0,
+    tiempoRestante:0, tiempoTotal:0,
+    preguntaActual:null, usadas:new Set(), reglaAnterior:null,
+    erroresNivel:[], erroresPartida:[], pausa:false, enPregunta:false,
+    esVictoria:false,
+  };
+}
+
+/* ---------------- PERSISTENCIA ---------------- */
+function loadLS(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function saveLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function getPerfil(){ return loadLS('pdp_perfil',{recordPuntos:0,mejorNivel:0,victorias:0,partidas:0,lru:[],errPorRegla:{}}); }
+function setPerfil(p){ saveLS('pdp_perfil',p); }
+
+/* ---------------- RANKING (nombre · puntos · fecha) ---------------- */
+const RANKING_MAX = 10;
+function getRanking(){ return loadLS('pdp_ranking',[]); }
+function setRanking(r){ saveLS('pdp_ranking',r); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Añade la partida actual al ranking y devuelve la posición (0-based) o -1 si no entra en el top.
+function guardarEnRanking(nombre){
+  nombre = (nombre||'').trim().replace(/\s+/g,' ').slice(0,16) || 'Anónimo';
+  saveLS('pdp_ultimoNombre', nombre);
+  const entrada = {
+    nombre, puntos:S.puntos,
+    fecha:new Date().toLocaleDateString('es-ES'),
+    nivel:S.nivel, victoria:!!S.esVictoria,
+  };
+  const r = getRanking();
+  r.push(entrada);
+  r.sort((a,b)=> b.puntos - a.puntos);
+  const top = r.slice(0, RANKING_MAX);
+  setRanking(top);
+  return top.indexOf(entrada);
+}
+
+function nivelEtiqueta(n){
+  const nv = NIVELES[n-1];
+  return nv ? `${nv.icono} ${nv.nombre}` : '—';
+}
+function renderRankingTabla(host, resaltarIdx){
+  const r = getRanking();
+  if(!r.length){ host.innerHTML='<p class="rank-vacio">Aún no hay partidas guardadas. ¡Sé el primero en aparecer aquí!</p>'; return; }
+  const filas = r.map((e,i)=>{
+    const pos = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'º';
+    const cls = i===resaltarIdx ? ' class="destacado"' : '';
+    const vic = e.victoria ? ' 🏆' : '';
+    return `<tr${cls}><td>${pos}</td><td>${escapeHtml(e.nombre)}${vic}</td><td class="rank-nivel">${nivelEtiqueta(e.nivel)}</td><td>${e.puntos.toLocaleString('es-ES')}</td><td>${e.fecha}</td></tr>`;
+  }).join('');
+  host.innerHTML = `<div class="rank-scroll"><table class="rank-tabla"><thead><tr><th>#</th><th>Nombre</th><th>Nivel</th><th>Puntos</th><th>Fecha</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+
+// Monta el formulario «pon tu nombre» dentro del panel de fin de partida / victoria.
+function montarGuardarRanking(host){
+  host.innerHTML='';
+  const wrap=document.createElement('div'); wrap.className='rank-guardar';
+  const ultimo=loadLS('pdp_ultimoNombre','');
+  wrap.innerHTML=`<h3>✍️ Guarda tu partida en el ranking</h3>
+    <div class="rank-form">
+      <input class="rank-input" maxlength="16" placeholder="Escribe tu nombre" value="${escapeHtml(ultimo)}">
+      <button class="btn small">💾 Guardar</button>
+    </div>`;
+  const resultado=document.createElement('div');
+  host.appendChild(wrap); host.appendChild(resultado);
+  const input=wrap.querySelector('.rank-input');
+  const boton=wrap.querySelector('button');
+  const hacer=()=>{
+    const idx=guardarEnRanking(input.value);
+    wrap.style.display='none';
+    let nota='';
+    if(idx<0) nota='<p class="rank-nota">¡Buen intento! Esta vez no has entrado en el top 10. 💪</p>';
+    else if(idx===0) nota='<p class="rank-nota">🥇 ¡Eres el número 1 del ranking!</p>';
+    else nota=`<p class="rank-nota">¡Guardado! Estás en el puesto ${idx+1} del ranking.</p>`;
+    resultado.innerHTML=nota;
+    const tabla=document.createElement('div'); resultado.appendChild(tabla);
+    renderRankingTabla(tabla, idx);
+  };
+  boton.onclick=hacer;
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter') hacer(); });
+}
+
+/* Pantalla de ranking desde el menú */
+function abrirRanking(){ renderRankingTabla($('ranking-lista'), -1); showOverlay('ov-ranking'); }
+function cerrarRanking(){ showOverlay('ov-ranking',false); }
+function borrarRanking(){
+  if(confirm('¿Seguro que quieres borrar todo el ranking? Esta acción no se puede deshacer.')){
+    setRanking([]); renderRankingTabla($('ranking-lista'), -1);
+  }
+}
+
+/* ---------------- SONIDO (Web Audio, sin archivos) ---------------- */
+function beep(freq,dur,type='sine',vol=0.15,when=0){
+  if(!sonidoOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,audioCtx.currentTime+when);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+when+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime+when); o.stop(audioCtx.currentTime+when+dur);
+  }catch(e){}
+}
+const snd = {
+  ok(){ beep(660,.12,'sine'); beep(880,.18,'sine',.15,.1); },
+  bad(){ beep(180,.3,'sawtooth',.12); beep(120,.35,'sawtooth',.1,.12); },
+  tick(){ beep(1200,.04,'square',.06); },
+  crack(){ beep(90,.25,'sawtooth',.2); beep(70,.3,'sawtooth',.15,.08); },
+  levelup(){ [523,659,784,1047].forEach((f,i)=>beep(f,.18,'sine',.15,i*.12)); },
+  gameover(){ [400,320,250,180].forEach((f,i)=>beep(f,.25,'sine',.15,i*.18)); },
+  victory(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.2,'sine',.15,i*.14)); },
+};
+function toggleSonido(){
+  sonidoOn=!sonidoOn;
+  document.getElementById('btn-sonido').textContent = sonidoOn?'🔊 Sonido: SÍ':'🔇 Sonido: NO';
+}
+
+/* ---------------- UTILIDADES ---------------- */
+const $=id=>document.getElementById(id);
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
+function showOverlay(id,on=true){ $(id).classList.toggle('active',on); }
+function normaliza(s){ return s.trim().toLowerCase(); }
+
+/* ---------------- SELECTOR DE PREGUNTAS (antirrepetición + repaso) ---------------- */
+function siguientePregunta(){
+  const perfil=getPerfil();
+  let dif = S.nivel;
+  { const pool=POOLS[S.nivel]; let r=Math.random(), acc=0;
+    for(const [d,w] of pool){ acc+=w; if(r<=acc){ dif=d; break; } } }
+
+  const lru=new Set(perfil.lru);
+  const filtros=[
+    p=>p.d===dif && !S.usadas.has(p.id) && !lru.has(p.id) && p.regla!==S.reglaAnterior,
+    p=>p.d===dif && !S.usadas.has(p.id) && !lru.has(p.id),
+    p=>p.d===dif && !S.usadas.has(p.id),
+    p=>p.d===S.nivel && !S.usadas.has(p.id),
+    p=>!S.usadas.has(p.id),
+    p=>true,
+  ];
+  let candidatas=[];
+  for(const f of filtros){ candidatas=BANCO.filter(f); if(candidatas.length) break; }
+
+  // refuerzo adaptativo: más peso a reglas con más fallos históricos
+  const pesos=candidatas.map(p=>{
+    const st=perfil.errPorRegla[p.regla];
+    const tasa=st&&st.v>0 ? st.f/st.v : 0;
+    return 1+2*tasa;
+  });
+  let total=pesos.reduce((a,b)=>a+b,0), r=Math.random()*total, idx=0;
+  for(let i=0;i<pesos.length;i++){ r-=pesos[i]; if(r<=0){ idx=i; break; } }
+  const preg=candidatas[idx];
+
+  S.usadas.add(preg.id); S.reglaAnterior=preg.regla;
+  perfil.lru.push(preg.id);
+  while(perfil.lru.length>CONFIG.tamanoLRU) perfil.lru.shift();
+  const st=perfil.errPorRegla[preg.regla]||{v:0,f:0}; st.v++; perfil.errPorRegla[preg.regla]=st;
+  setPerfil(perfil);
+  return preg;
+}
+
+/* ---------------- FLUJO PRINCIPAL ---------------- */
+function startGame(){
+  showOverlay('ov-gameover',false); showOverlay('ov-victoria',false); showOverlay('ov-nivel',false);
+  S=nuevoEstado();
+  showScreen('scr-juego');
+  construirEscena();
+  actualizarHUD();
+  empezarNivel();
+}
+
+function irInicio(){
+  clearInterval(timerInt);
+  ['ov-gameover','ov-victoria','ov-nivel','ov-pausa','ov-ranking'].forEach(o=>showOverlay(o,false));
+  pintarRecordInicio();
+  showScreen('scr-inicio');
+}
+
+function pintarRecordInicio(){
+  const p=getPerfil();
+  const niv=p.mejorNivel>0 ? NIVELES[p.mejorNivel-1].icono+' '+NIVELES[p.mejorNivel-1].nombre : '—';
+  $('record-inicio').innerHTML =
+    `🏅 Récord: <b>${p.recordPuntos.toLocaleString('es-ES')} pts</b> · Mejor nivel: <b>${niv}</b> · Victorias: <b>${p.victorias}</b>`;
+}
+
+function empezarNivel(){
+  S.aciertosNivel=0; S.erroresNivel=[];
+  posicionarPersonajes(); actualizarHUD();
+  $('corazon-encuentro').style.opacity=0;
+  siguienteRonda();
+}
+
+function siguienteRonda(){
+  S.preguntaActual=siguientePregunta();
+  renderPregunta(S.preguntaActual);
+  iniciarTimer();
+}
+
+function tiempoNivel(){ return NIVELES[S.nivel-1].t; }
+
+/* ---------------- TIMER ---------------- */
+function iniciarTimer(){
+  clearInterval(timerInt);
+  S.tiempoTotal=tiempoNivel(); S.tiempoRestante=S.tiempoTotal; S.enPregunta=true;
+  pintarTimer();
+  let lastTick=Math.ceil(S.tiempoRestante);
+  timerInt=setInterval(()=>{
+    if(S.pausa) return;
+    S.tiempoRestante-=0.1;
+    if(S.tiempoRestante<=5.05 && Math.ceil(S.tiempoRestante)<lastTick){ lastTick=Math.ceil(S.tiempoRestante); snd.tick(); }
+    if(S.tiempoRestante<=0){ S.tiempoRestante=0; pintarTimer(); clearInterval(timerInt); onTimeout(); return; }
+    pintarTimer();
+  },100);
+}
+function pintarTimer(){
+  const n=Math.ceil(S.tiempoRestante);
+  const num=$('timer-num'), bar=$('timer-bar');
+  num.textContent=n;
+  bar.style.width=(S.tiempoRestante/S.tiempoTotal*100)+'%';
+  const urgente=S.tiempoRestante<=5;
+  num.classList.toggle('urgent',urgente); bar.classList.toggle('urgent',urgente);
+}
+
+/* ---------------- RENDER DE PREGUNTAS ---------------- */
+const NOMBRE_TIPO={choice:'Elige la correcta',letter:'Completa la palabra',tf:'¿Verdadero o falso?',find:'Caza el error'};
+function renderPregunta(p){
+  $('q-tipo').textContent=NOMBRE_TIPO[p.t];
+  const area=$('q-area'); area.innerHTML='';
+  let texto=p.q;
+  if(p.t==='choice') texto=texto.replace(/___/g,'<span class="hueco">___</span>');
+  if(p.t==='letter') texto=texto.replace(/_/g,'<span class="hueco">_</span>');
+  $('q-texto').innerHTML=texto;
+
+  if(p.t==='choice'){
+    shuffle(p.opts).forEach(op=>{
+      const b=document.createElement('button');
+      b.className='opt'; b.textContent=op;
+      b.onclick=()=>responder(normaliza(op)===normaliza(p.a),op,b);
+      area.appendChild(b);
+    });
+  }
+  else if(p.t==='tf'){
+    [['✔ Verdadero',true],['✖ Falso',false]].forEach(([lab,val])=>{
+      const b=document.createElement('button');
+      b.className='opt'; b.textContent=lab;
+      b.style.borderColor=val?'var(--c-ok)':'var(--c-bad)';
+      b.style.color=val?'var(--c-ok)':'var(--c-bad)';
+      b.onclick=()=>responder(val===p.a,lab,b);
+      area.appendChild(b);
+    });
+  }
+  else if(p.t==='find'){
+    p.words.forEach((w,i)=>{
+      const b=document.createElement('button');
+      b.className='opt word'; b.textContent=w;
+      b.onclick=()=>responder(i===p.wrong,w,b);
+      area.appendChild(b);
+    });
+  }
+  else if(p.t==='letter'){
+    const form=document.createElement('div'); form.id='letter-form';
+    const inp=document.createElement('input');
+    inp.id='letter-input'; inp.maxLength=3; inp.autocomplete='off'; inp.spellcheck=false;
+    const ok=document.createElement('button'); ok.className='opt'; ok.textContent='✔ Vale';
+    const enviar=()=>{
+      const v=normaliza(inp.value); if(!v) return;
+      const acepta=(p.accept||[p.a]).map(normaliza);
+      responder(acepta.includes(v),inp.value,null);
+    };
+    ok.onclick=enviar;
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') enviar(); });
+    form.appendChild(inp); form.appendChild(ok); area.appendChild(form);
+    setTimeout(()=>inp.focus(),50);
+  }
+}
+function bloquearRespuestas(){ document.querySelectorAll('#q-area .opt, #letter-input').forEach(el=>el.disabled=true); }
+
+/* ---------------- RESPUESTA / FALLO / TIMEOUT ---------------- */
+function responder(correcto,dado,btn){
+  if(!S.enPregunta) return;
+  S.enPregunta=false; clearInterval(timerInt); bloquearRespuestas();
+  const p=S.preguntaActual;
+  if(btn) btn.classList.add(correcto?'reveal-ok':'reveal-bad');
+  if(correcto) onAcierto(); else onFallo(dado,'fallo');
+}
+function onTimeout(){
+  if(!S.enPregunta) return;
+  S.enPregunta=false; bloquearRespuestas();
+  onFallo('(sin respuesta)','tiempo');
+}
+
+function onAcierto(){
+  const segRest=S.tiempoRestante;
+  S.racha++; S.mejorRacha=Math.max(S.mejorRacha,S.racha);
+  S.aciertosNivel++; S.aciertosTotales++;
+  let mult=1; if(S.racha>=7) mult=3; else if(S.racha>=5) mult=2; else if(S.racha>=3) mult=1.5;
+  const pts=Math.round((100*S.nivel + segRest*5)*mult);
+  S.puntos+=pts;
+  snd.ok(); avanzarPersonajes();
+
+  // Recompensa: cada 14 aciertos seguidos → +1 vida (o puntos extra si ya vas al máximo).
+  let bonusVida='';
+  if(S.racha>0 && S.racha % CONFIG.rachaVidaExtra === 0){
+    if(S.vidas < CONFIG.maxVidas){ S.vidas++; ganarVida(); bonusVida=` · 🎁 +1 VIDA (racha de ${S.racha})`; }
+    else { S.puntos+=300; bonusVida=' · 💖 ¡Vidas al máximo! +300'; }
+  }
+  actualizarHUD();
+
+  const msgs=['¡Genial!','¡Sigue así!','¡Ortografía nivel ninja!','¡Muy bien!','¡Eres imparable!','¡Perfecto!'];
+  let msg=`<span class="bien">${msgs[Math.floor(Math.random()*msgs.length)]}</span> +${pts} pts`;
+  if(S.racha>=3) msg+=` · 🔥 racha x${mult}`;
+  msg+=bonusVida;
+  mostrarFeedback(bonusVida?'❤️':'✅',msg,CONFIG.fbOkMs,()=>{
+    if(S.aciertosNivel>=CONFIG.aciertosPorNivel) finNivel();
+    else siguienteRonda();
+  });
+}
+
+function onFallo(dado,motivo){
+  const p=S.preguntaActual;
+  S.racha=0; S.vidas--;
+  const perfil=getPerfil();
+  const st=perfil.errPorRegla[p.regla]||{v:1,f:0}; st.f++; perfil.errPorRegla[p.regla]=st; setPerfil(perfil);
+
+  const correcta = p.t==='find' ? p.fix : (p.t==='tf' ? (p.a?'Verdadero':'Falso') : p.a);
+  const err={q:p.q.replace(/<[^>]+>/g,''), dado, correcta, exp:p.exp, motivo,
+             frase: p.t==='find'? p.words.join(' ') : null, mal: p.t==='find'? p.words[p.wrong] : null};
+  S.erroresNivel.push(err); S.erroresPartida.push(err);
+
+  snd.bad(); snd.crack(); romperTabla(); actualizarHUD();
+
+  const icono = motivo==='tiempo' ? '⏰' : '❌';
+  const titulo = motivo==='tiempo' ? '¡Se acabó el tiempo!' : '¡Uy, casi!';
+  const msg = `${titulo}<br>La respuesta era: <span class="bien">${correcta}</span><small>💡 ${p.exp}</small>`;
+  mostrarFeedback(icono,msg,CONFIG.fbBadMs,()=>{
+    if(S.vidas<=0) gameOver();
+    else if(S.aciertosNivel>=CONFIG.aciertosPorNivel) finNivel();
+    else siguienteRonda();
+  });
+}
+
+function mostrarFeedback(icono,html,ms,cb){
+  $('fb-icon').textContent=icono; $('fb-msg').innerHTML=html;
+  $('feedback').classList.add('active');
+  setTimeout(()=>{ $('feedback').classList.remove('active'); cb(); },ms);
+}
+
+/* ---------------- FIN DE NIVEL / GAME OVER / VICTORIA ---------------- */
+function finNivel(){
+  clearInterval(timerInt);
+  snd.levelup(); encuentro(); confeti(24);
+  const nv=NIVELES[S.nivel-1];
+  setTimeout(()=>{
+    $('nivel-titulo').textContent=`🎉 ¡NIVEL ${nv.nombre} SUPERADO! 🎉`;
+    const fallos=S.erroresNivel.length;
+    let bonus='';
+    if(fallos===0){ S.puntos+=500; bonus=' · 🌟 +500 nivel perfecto'; }
+    $('nivel-stats').innerHTML=`<span>✔ Aciertos: 7</span><span>✖ Fallos: ${fallos}</span><span>⭐ ${S.puntos.toLocaleString('es-ES')} pts${bonus}</span>`;
+    $('nivel-errores').innerHTML = fallos===0
+      ? `<div class="perfecto">🌟 ¡NIVEL PERFECTO! Ni un solo error.</div>`
+      : `<h3 style="text-align:left; color:#456; margin-bottom:4px;">📝 Repasa tus errores:</h3>`+S.erroresNivel.map(cardError).join('');
+    const esUltimo=S.nivel>=NIVELES.length;
+    $('btn-siguiente').textContent = esUltimo ? '🏆 ¡VER RESULTADO FINAL!'
+      : `➜ SIGUIENTE NIVEL: ${NIVELES[S.nivel].icono} ${NIVELES[S.nivel].nombre} (${tiempoNivelDe(S.nivel+1)} s)`;
+    showOverlay('ov-nivel');
+    actualizarHUD();
+  },900);
+}
+function tiempoNivelDe(n){ return NIVELES[n-1].t; }
+
+function siguienteNivel(){
+  showOverlay('ov-nivel',false);
+  if(S.nivel>=NIVELES.length){ victoria(); return; }
+  S.nivel++;
+  guardarProgresoNivel();
+  empezarNivel();
+}
+
+function guardarProgresoNivel(){
+  const p=getPerfil();
+  p.mejorNivel=Math.max(p.mejorNivel,S.nivel);
+  p.recordPuntos=Math.max(p.recordPuntos,S.puntos);
+  setPerfil(p);
+}
+
+function gameOver(){
+  clearInterval(timerInt); snd.gameover();
+  $('escena').classList.add('derrumbe');
+  const p=getPerfil();
+  p.partidas++; p.mejorNivel=Math.max(p.mejorNivel,S.nivel);
+  p.recordPuntos=Math.max(p.recordPuntos,S.puntos); setPerfil(p);
+  const animos=['¡Casi lo consigues! El puente te espera.','¡Cada error te hace más fuerte!','El gato y el conejo confían en ti. ¡Otra vez!','¡A la próxima cruzas seguro!'];
+  setTimeout(()=>{
+    $('go-animo').textContent=animos[Math.floor(Math.random()*animos.length)];
+    $('go-stats').innerHTML=`<span>⭐ ${S.puntos.toLocaleString('es-ES')} pts</span><span>${NIVELES[S.nivel-1].icono} Nivel ${NIVELES[S.nivel-1].nombre}</span><span>✔ ${S.aciertosTotales} aciertos</span><span>🔥 Mejor racha: ${S.mejorRacha}</span>`;
+    $('go-errores').innerHTML=S.erroresPartida.length? S.erroresPartida.map(cardError).join('') : '<div class="perfecto">Solo te faltó un poco de tiempo. ¡Sin errores de ortografía!</div>';
+    montarGuardarRanking($('go-guardar'));
+    showOverlay('ov-gameover');
+    $('escena').classList.remove('derrumbe');
+  },1400);
+}
+
+function victoria(){
+  clearInterval(timerInt); snd.victory(); confeti(60);
+  S.esVictoria=true;
+  const p=getPerfil();
+  p.partidas++; p.victorias++; p.mejorNivel=5;
+  const esRecord=S.puntos>p.recordPuntos;
+  p.recordPuntos=Math.max(p.recordPuntos,S.puntos); setPerfil(p);
+  $('vic-record').textContent = esRecord ? '🥇 ¡NUEVO RÉCORD PERSONAL!' : '';
+  $('vic-stats').innerHTML=`<span>⭐ ${S.puntos.toLocaleString('es-ES')} pts</span><span>✔ ${S.aciertosTotales} aciertos</span><span>✖ ${S.erroresPartida.length} fallos</span><span>🔥 Mejor racha: ${S.mejorRacha}</span><span>❤️ Vidas restantes: ${S.vidas}</span>`;
+  $('vic-errores').innerHTML = S.erroresPartida.length
+    ? `<h3 style="text-align:left; color:#456; margin-bottom:4px;">📝 Para la próxima:</h3>`+S.erroresPartida.map(cardError).join('')
+    : '<div class="perfecto">💎 ¡PARTIDA PERFECTA! Ni un solo error. Eres leyenda inmortal.</div>';
+  montarGuardarRanking($('vic-guardar'));
+  showOverlay('ov-victoria');
+}
+
+function cardError(e){
+  const enun = e.frase ? `«${e.frase}»` : e.q;
+  return `<div class="err-card">
+    <div>${enun}</div>
+    <div>Escribiste: <span class="mal">${e.mal||e.dado}</span> → Correcto: <span class="bien">${e.correcta}</span>${e.motivo==='tiempo'?' <em>(se agotó el tiempo)</em>':''}</div>
+    <span class="regla">💡 ${e.exp}</span>
+  </div>`;
+}
+
+/* ---------------- HUD ---------------- */
+function actualizarHUD(){
+  const vacias=Math.max(0,CONFIG.vidasIniciales-S.vidas);
+  $('vidas').textContent='❤️'.repeat(S.vidas)+'🖤'.repeat(vacias);
+  const nv=NIVELES[S.nivel-1];
+  $('nivel-badge').textContent=`${nv.icono} ${nv.nombre}`;
+  const en=$('energia'); en.innerHTML='';
+  for(let i=0;i<CONFIG.aciertosPorNivel;i++){
+    const s=document.createElement('div'); s.className='seg'+(i<S.aciertosNivel?' on':''); en.appendChild(s);
+  }
+  $('score-box').textContent=S.puntos.toLocaleString('es-ES')+' pts';
+  $('racha-box').textContent=S.racha>=3?`🔥 x${S.racha}`:'';
+}
+
+/* ---------------- ESCENA DEL PUENTE ---------------- */
+function construirEscena(){
+  $('escena').classList.remove('derrumbe');
+  const deck=$('puente'); deck.innerHTML='';
+  for(let i=0;i<14;i++){ const t=document.createElement('div'); t.className='tabla-deck'; deck.appendChild(t); }
+  const sop=$('soportes'); sop.innerHTML='';
+  for(let i=0;i<CONFIG.vidasIniciales;i++){ const s=document.createElement('div'); s.className='soporte'; sop.appendChild(s); }
+  $('gato').style.bottom=''; $('conejo').style.bottom='';
+  deck.style.transform='';
+}
+function posicionarPersonajes(){
+  const paso=S.aciertosNivel/CONFIG.aciertosPorNivel; // 0..1
+  $('gato').style.left=(8+paso*38)+'%';
+  $('conejo').style.right=(8+paso*38)+'%';
+}
+function avanzarPersonajes(){
+  posicionarPersonajes();
+  ['gato','conejo'].forEach(id=>{
+    const el=$(id); el.classList.remove('salto'); void el.offsetWidth; el.classList.add('salto');
+  });
+}
+function encuentro(){ $('corazon-encuentro').style.opacity=1; }
+function ajustarInclinacionPuente(){
+  const rotas=document.querySelectorAll('.soporte.rota').length;
+  $('puente').style.transform=`rotate(${rotas*0.7}deg) translateY(${rotas*2}px)`;
+}
+function romperTabla(){
+  const enteras=[...document.querySelectorAll('.soporte:not(.rota)')];
+  if(enteras.length) enteras[enteras.length-1].classList.add('rota');
+  const esc=$('escena'); esc.classList.remove('tiembla'); void esc.offsetWidth; esc.classList.add('tiembla');
+  ajustarInclinacionPuente();
+}
+// Recompensa de vida: repara una tabla rota o, si el puente está entero, añade una tabla dorada extra.
+function ganarVida(){
+  const rotas=[...document.querySelectorAll('.soporte.rota')];
+  if(rotas.length){
+    rotas[0].classList.remove('rota');
+  } else {
+    const sop=$('soportes'); const extra=document.createElement('div');
+    extra.className='soporte bonus'; sop.appendChild(extra);
+  }
+  ajustarInclinacionPuente();
+  snd.levelup();
+  confeti(10);
+}
+
+/* ---------------- CONFETI ---------------- */
+function confeti(n){
+  const emojis=['🎉','⭐','🎊','✨','🌟'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div'); c.className='confeti';
+    c.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    c.style.left=Math.random()*100+'%';
+    c.style.animationDuration=(2+Math.random()*2)+'s';
+    c.style.animationDelay=(Math.random()*0.8)+'s';
+    $('app').appendChild(c);
+    setTimeout(()=>c.remove(),5000);
+  }
+}
+
+/* ---------------- PAUSA ---------------- */
+function togglePausa(){
+  if(!S) return;
+  S.pausa=!S.pausa;
+  showOverlay('ov-pausa',S.pausa);
+}
+function abandonar(){ S.pausa=false; irInicio(); }
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && S && S.enPregunta && !S.pausa) togglePausa();
+});
+
+/* ---------------- ARRANQUE ---------------- */
+pintarRecordInicio();
+</script>
+</body>
+</html>
