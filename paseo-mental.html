@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paseo mental</title>
-<meta name="claude:search" content="Aplicación en español con diez juegos de memoria, velocidad, atención, agilidad y razonamiento para mayores de 50 años. Se juega en una sesión guiada, dibujada como un paseo junto al mar, o eligiendo juegos sueltos. La dificultad se adapta y se ve el progreso. Entrenamiento cerebral, brain training, juegos cognitivos.">
+<meta name="claude:search" content="Aplicación en español con diez juegos de memoria, velocidad, atención, agilidad y razonamiento para mayores de 50 años. Se juega en una sesión guiada, dibujada como un paseo junto al mar, o eligiendo juegos sueltos. La dificultad se adapta, el progreso se guarda día a día y una sección explica qué cuentan los resultados. Entrenamiento cerebral, brain training, juegos cognitivos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -68,6 +68,11 @@ label{font-weight:700}
 .check{display:flex;gap:14px;align-items:center;min-height:52px;font-weight:400}.check input{width:30px;min-height:30px;height:30px;flex:none;accent-color:var(--go)}
 .src{list-style:none;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:16px}
 
+.read{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));width:100%}
+.read article{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.read header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.tag{font-weight:700;font-size:.9rem;padding:.15rem .7rem;border-radius:99px;background:var(--soft)}.tag.up{background:#0f6b45;color:#fff}.tag.down{background:#a92b12;color:#fff}
+.log{list-style:none;display:grid;width:100%}.log li{padding:12px 0;border-top:2px solid var(--line);display:grid;gap:2px}.log li:first-child{border-top:0}
 /* partida */
 #play{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
 #play header{display:flex;gap:12px;align-items:center;padding:10px 16px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -113,7 +118,7 @@ label{font-weight:700}
       <ol class="steps" id="t-steps"></ol>
     </section>
     <section class="band week stackv"><h2 id="w-title"></h2><div class="days" id="w-days"></div>
-      <p>El objetivo son tres días por semana. Una revisión de 51 ensayos no encontró beneficio al pasar de tres sesiones semanales.</p></section>
+      <p>El objetivo son tres días por semana. Una revisión de 51 ensayos no encontró beneficio al pasar de tres sesiones semanales.</p><p class="c-say" role="status"></p></section>
   </main>
   <main id="v-juegos" hidden></main>
   <main id="v-progreso" hidden>
@@ -121,7 +126,14 @@ label{font-weight:700}
       <p>Compárate solo contigo. Un día peor es normal: influyen el sueño, el cansancio o las prisas.</p><div class="bars" id="p-bars"></div></section>
     <section class="band week stackv"><h2>Evolución de un juego</h2>
       <fieldset><label for="p-game">Juego</label><select id="p-game"></select></fieldset>
-      <p id="p-say"></p><svg id="chart" role="img" aria-label="Evolución de las últimas partidas"></svg></section>
+      <p id="p-say"></p><svg id="chart" role="img" aria-label="Evolución por días"></svg></section>
+    <section class="band stackv" id="interpreta"><h2>Qué cuentan tus resultados</h2>
+      <p id="r-sum"></p><div class="read" id="r-cards"></div><p id="r-none"></p></section>
+    <section class="band week stackv"><h2>Cómo leer esto sin equivocarse</h2>
+      <p><strong>Es una lectura de tus partidas, no una prueba médica.</strong> Los niveles y los umbrales los ha puesto esta aplicación, sin comparar con otras personas. Un resultado no permite saber cómo está una zona de tu cerebro.</p>
+      <p><strong>Las redes cerebrales que se nombran</strong> son las que los estudios relacionan con cada tarea. Una misma red sirve para muchas cosas, y cada juego usa varias.</p>
+      <p><strong>Lo que importa está fuera de la pantalla.</strong> Pide cita con tu médico si tú o tu familia notáis cambios en la vida diaria: perderse en sitios conocidos, dificultad nueva para conducir, comprar o manejar el dinero, o repetir las mismas preguntas. Hazlo aunque aquí todo vaya bien. <a href="https://www.cdc.gov/alzheimers-dementia/signs-symptoms/" target="_blank" rel="noopener">Señales de alerta, según los CDC</a></p></section>
+    <section class="band stackv"><h2>Diario</h2><p class="c-say"></p><ol class="log" id="p-log"></ol><button id="p-more">Ver más días</button></section>
   </main>
   <main id="v-mas" hidden>
     <section class="band stackv"><h1>Ajustes y ciencia</h1>
@@ -139,9 +151,9 @@ label{font-weight:700}
       <p><strong>Esta aplicación no es la de esos estudios.</strong> Usa ejercicios inspirados en ellos, pero nadie la ha ensayado. No diagnostica, no trata y no previene la demencia. Si te preocupa tu memoria, habla con tu médico.</p></section>
     <section class="band"><h2>De dónde sale cada cosa</h2><ul class="src" id="src"></ul></section>
     <section class="band week stackv"><h2>Tus datos</h2>
-      <p>Se guardan solo en este navegador. Si borras sus datos o cambias de dispositivo, se pierden: copia este texto y guárdalo para poder recuperarlos.</p>
+      <p class="c-say"></p><p>Si abres la aplicación con tu cuenta de Claude, el progreso se guarda en ella y lo verás en cualquier dispositivo. Es privado: otra persona que abra el enlace no ve tus partidas. Si usas el archivo suelto, solo se guarda en ese navegador; entonces conviene copiar este texto.</p>
       <fieldset><label for="s-data">Copia de seguridad</label><textarea id="s-data" rows="3" spellcheck="false"></textarea>
-        <div class="row"><button id="s-copy">Copiar mis datos</button><button id="s-load">Recuperar del texto</button><button id="s-del">Borrar a esta persona</button></div><p id="s-say" role="status"></p></fieldset></section>
+        <div class="row"><button id="s-copy">Copiar mis datos</button><button id="s-load">Añadir desde el texto</button><button id="s-del">Borrar a esta persona</button></div><p id="s-say" role="status"></p></fieldset></section>
   </main>
 </div>
 <nav aria-label="Secciones"><button data-v="hoy">Hoy</button><button data-v="juegos">Juegos</button><button data-v="progreso">Progreso</button><button data-v="mas">Ajustes</button></nav>
@@ -204,18 +216,26 @@ const G={
  palabras:{n:'Lluvia de palabras',a:'raz',d:'Un minuto para decir todas las que puedas.',h:'Tienes 60 segundos para escribir todas las palabras que se te ocurran sobre un tema o con una letra. No se corrige si la palabra existe: aquí confiamos en ti.'}};
 
 /* ---------- Datos ---------- */
-const KEY='paseo_mental_v1', fresh=n=>({name:n,lv:{},hist:[],days:{},long:false,ses:null});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const KEY='paseo_mental_v1', fresh=n=>({id:newId(),upd:0,name:n,lv:{},hist:[],days:{},long:false,ses:null});
+const num=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
+/* Una partida: t momento, g juego, v nivel (o palabras), h aciertos, n intentos, r respuesta habitual en ms.
+   a y b dependen del juego: color y regla, ms con y sin conflicto; lista, recordadas tras la pausa y al momento.
+   f: palabras marcadas de más. k: 1 si Lluvia de palabras pidió una letra. */
+const okPlay=h=>h&&Object.hasOwn(G,h.g)&&Number(h.t)>0;
+const cleanPlay=h=>{const q={t:num(h.t,0,9e15),g:h.g,v:num(h.v,0,200)};for(const k of'hnrabfk')if(h[k]!=null)q[k]=Math.round(num(h[k],0,6e5));return q};
 function clean(o){ // valida lo guardado o importado
   if(!o||!Array.isArray(o.people)||!o.people.length)return null;
-  const num=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
   const people=o.people.slice(0,12).map(p=>{const q=fresh(String(p?.name||'Yo').slice(0,24));
+    if(typeof p?.id==='string'&&p.id!=='undefined'&&/^[a-z0-9]{6,30}$/.test(p.id))q.id=p.id;
     for(const g in G)if(p?.lv?.[g])q.lv[g]=num(Math.round(p.lv[g]),1,10);
-    if(Array.isArray(p?.hist))q.hist=p.hist.filter(h=>h&&Object.hasOwn(G,h.g)).slice(-1500).map(h=>({t:num(h.t,0,9e15),g:h.g,v:num(h.v,0,200)}));
+    if(Array.isArray(p?.hist))q.hist=p.hist.filter(okPlay).map(cleanPlay);
+    q.upd=num(p?.upd??q.hist.at(-1)?.t,0,9e15);
     for(const d of Object.keys(p?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(d))q.days[d]=1;
     q.long=!!p?.long;
     const s=p?.ses;
     if(s&&Array.isArray(s.steps)&&s.steps.length&&s.steps.every(x=>['lista1','lista2'].includes(x)||Object.hasOwn(G,x)))
-      q.ses={date:String(s.date),steps:s.steps,i:num(s.i,0,s.steps.length),words:Array.isArray(s.words)?s.words.filter(w=>ALLW.includes(w)):[]};
+      q.ses={date:String(s.date),steps:s.steps,i:num(s.i,0,s.steps.length),words:Array.isArray(s.words)?s.words.filter(w=>ALLW.includes(w)):[],im:num(s.im,0,99)};
     return q});
   return{people,cur:num(o.cur,0,people.length-1),big:!!o.big,calm:!!o.calm,snd:o.snd!==false};
 }
@@ -225,8 +245,66 @@ const WORDS={fruta:'manzana pera limón uva cereza melón higo naranja',casa:'si
 const ALLW=Object.values(WORDS).flatMap(s=>s.split(' '));
 let D;try{D=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 D=D||{people:[fresh('Yo')],cur:0,big:false,calm:false,snd:true};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const save=p=>{if(p)p.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(p)flush()};
 const P=()=>D.people[D.cur], calm=()=>D.calm?1.5:1;
+
+/* ---------- Guardado en la cuenta ----------
+   data/users/<yo>/  p-<persona>: nombre, niveles y paseo en curso.  m-<persona>-<año-mes>: partidas y días completados.
+   Las partidas se suman siempre (nunca se pisan); de lo demás manda lo último guardado. */
+const cloud={col:null,ready:false,busy:false,wait:null,seen:{},gone:new Set(),say:'Guardado en este dispositivo.'};
+const month=t=>new Date(t).toISOString().slice(0,7), pack=p=>JSON.stringify(p);
+const docP=p=>({kind:'person',id:p.id,upd:p.upd,name:p.name,long:p.long,lv:Object.fromEntries(Object.keys(G).filter(g=>p.lv[g]).map(g=>[g,p.lv[g]])),ses:p.ses?.i?p.ses:null});
+function docsOf(p){const o={['p-'+p.id]:docP(p)},m=k=>o[`m-${p.id}-${k}`]??={kind:'month',id:p.id,month:k,days:[],plays:[]};
+  for(const d of Object.keys(p.days).sort())m(d.slice(0,7)).days.push(d);for(const h of p.hist)m(month(h.t)).plays.push(h);return o}
+const addPlays=(p,l)=>{const has=new Set(p.hist.map(h=>h.t+h.g));for(const h of l)if(okPlay(h)&&!has.has(h.t+h.g)){p.hist.push(cleanPlay(h));has.add(h.t+h.g)}p.hist.sort((a,b)=>a.t-b.t)};
+const blank=p=>!p.hist.length&&!p.ses?.i&&p.name==='Yo';
+function join(p){ // une a una persona con la que ya exista por id o por nombre
+  const q=D.people.find(x=>x.id===p.id)||D.people.find(x=>x.name.toLowerCase()===p.name.toLowerCase());
+  if(!q){D.people.push(p);return p}
+  addPlays(q,p.hist);Object.assign(q.days,p.days);
+  if(q.id!==p.id){const[a,b]=p.upd>q.upd?[q,p]:[p,q];q.lv={...a.lv,...b.lv};q.upd=Date.now()}
+  else if(p.upd>q.upd)Object.assign(q,{upd:p.upd,name:p.name,lv:p.lv,long:p.long,ses:p.ses});
+  return q}
+function pull(docs){ // docs: [[id, datos]]
+  const people={},cur=P();
+  for(const[id,d]of docs){if(d.kind==='gone'){cloud.gone.add(id.slice(2));continue}if(d.kind==='person')people[d.id]={...d,hist:[],days:{}}}
+  for(const[,d]of docs)if(d.kind==='month'&&people[d.id]){people[d.id].hist.push(...(d.plays||[]));for(const x of d.days||[])people[d.id].days[x]=1}
+  const got=clean({people:Object.values(people)})?.people||[];
+  cloud.seen={};for(const p of got){const l=p.hist;p.hist=[];addPlays(p,l);Object.assign(cloud.seen,Object.fromEntries(Object.entries(docsOf(p)).map(([k,v])=>[k,pack(v)])))}
+  D.people=D.people.filter(p=>!cloud.gone.has(p.id));
+  for(const p of got){const mine=D.people.find(x=>x.id===p.id);
+    // la misma cuenta en otro dispositivo pudo crear a la misma persona con otro id: se unen solo si aquí aún no estaba sincronizada
+    if(!mine){const twin=D.people.find(x=>!x.sync&&x.name.toLowerCase()===p.name.toLowerCase());if(twin){const l={...twin,hist:twin.hist,id:p.id};
+      twin.id=p.id;addPlays(twin,p.hist);Object.assign(twin.days,p.days);if(p.upd>l.upd)Object.assign(twin,{lv:{...l.lv,...p.lv},long:p.long,ses:p.ses});else twin.lv={...p.lv,...l.lv};twin.upd=Date.now()}else D.people.push(p)}
+    else join(p)}
+  if(got.length&&D.people.length>got.length)D.people=D.people.filter(p=>!blank(p)||got.some(g=>g.id===p.id));
+  if(!D.people.length)D.people=[fresh('Yo')];
+  D.people.forEach(p=>p.sync=true);D.cur=Math.max(0,D.people.findIndex(p=>p.id===cur.id||p.name===cur.name));
+}
+function tell(t){cloud.say=t;document.querySelectorAll('.c-say').forEach(e=>e.textContent=t)}
+const hour=()=>new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+async function flush(){ // escribe solo lo que ha cambiado, de uno en uno
+  if(!cloud.ready||cloud.busy)return;cloud.busy=true;let tries=0;
+  for(;;){const next=D.people.filter(p=>!blank(p)).flatMap(p=>Object.entries(docsOf(p))).find(([k,v])=>cloud.seen[k]!==pack(v));if(!next)break;
+    tell('Guardando…');const[k,v]=next,t=pack(v);
+    try{await cloud.col.doc(k).set(JSON.parse(t));cloud.seen[k]=t;tries=0}
+    catch(e){if(e?.code==='unavailable'&&tries++<2){await new Promise(r=>setTimeout(r,1500+Math.random()*1500));continue}
+      cloud.busy=false;return tell('No se ha podido guardar en tu cuenta. Queda en este dispositivo y se reintentará en la próxima partida.')}}
+  cloud.busy=false;if(cloud.wait&&!C){const w=cloud.wait;cloud.wait=null;return cloud.take(w)}
+  tell(`Guardado en tu cuenta de Claude a las ${hour()}.`)}
+async function connect(){
+  if(!window.claude?.use)return;tell('Buscando tu progreso guardado…');
+  const late=setTimeout(()=>tell('Tu cuenta tarda en responder. De momento se guarda en este dispositivo.'),1e4);
+  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=await user?.id();
+    if(!db||!id){clearTimeout(late);return tell('Guardado solo en este dispositivo: no hay una cuenta de Claude disponible.')}
+    cloud.col=db.collection('data/users/'+id);
+    const take=snap=>{clearTimeout(late);pull(snap.docs.map(d=>[d.id,d.data()]));cloud.ready=true;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(!C)render();if(!cloud.busy)flush()};
+    cloud.take=take;
+    cloud.col.onSnapshot(snap=>{if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;if(C||cloud.busy)cloud.wait=snap;else take(snap)},
+      ()=>{clearTimeout(late);cloud.ready=false;tell('Se ha perdido la conexión con tu cuenta. Queda en este dispositivo; recarga para reintentarlo.')});
+  }catch(e){clearTimeout(late);tell('Guardado solo en este dispositivo: tu cuenta no responde.')}}
+function forget(p){if(!cloud.ready)return;cloud.gone.add(p.id);const k=Object.keys(cloud.seen).filter(x=>x.startsWith(`m-${p.id}-`));
+  (async()=>{try{await cloud.col.doc('p-'+p.id).set({kind:'gone'});for(const x of k)await cloud.col.doc(x).delete()}catch(e){tell('No se ha podido borrar de tu cuenta. Vuelve a intentarlo.')}})()}
 
 /* ---------- Sonido ---------- */
 let ac;function beep(f,d=.12){if(!D.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
@@ -296,7 +374,7 @@ async parejas(c){
     else{await c.wait(1100*calm());flip(x,false);flip(y,false)}
     say.textContent=`${tries} ${tries===1?'intento':'intentos'}`;
   }
-  const lim=n*1.75+1;c.extra=[[tries,'intentos'],[n,'parejas']];
+  const lim=n*1.75+1;c.extra=[[tries,'intentos'],[n,'parejas']];c.rec={h:n,n:tries};
   if(tries<=lim)c.level=Math.min(10,c.level+1);else if(tries>n*2.8)c.level=Math.max(1,c.level-1);await c.wait(900);
 },
 async camino(c){
@@ -317,22 +395,23 @@ async lista(c,words,phase){ // phase: 1 aprender, 2 recordar, undefined todo seg
   const n=5+c.level;
   if(phase!==2){words.push(...mix(Object.keys(WORDS)).slice(0,Math.ceil(n/3)).flatMap(k=>mix(WORDS[k].split(' ')).slice(0,3)).slice(0,n));
     stage.innerHTML=`<h2>Apréndete estas ${n} palabras</h2><ul class="words">${mix(words).map(w=>`<li>${w}</li>`).join('')}</ul><p>Agrúpalas o imagina una escena con ellas.</p><div class="ans" style="grid-template-columns:1fr"></div>`;
-    await c.choose(stage.querySelector('.ans'),['Ya las tengo']);await ask(c,words,'¿Cuáles estaban en la lista?')}
+    await c.choose(stage.querySelector('.ans'),['Ya las tengo']);c.im=(await ask(c,words,'¿Cuáles estaban en la lista?')).hit}
   if(!phase){stage.innerHTML='<h2>Una pausa con cuentas</h2><p>Ocho cuentas fáciles para despejar la cabeza. Luego volvemos a la lista.</p><div class="ans" style="grid-template-columns:1fr"></div>';
     await c.choose(stage.querySelector('.ans'),['Seguir']);for(let i=0;i<8;i++){c.bar(i/8);await sum(c,2)}}
   if(phase===1)return false;
   const s=await ask(c,words,'¿Recuerdas la lista? Marca sus palabras');
-  c.extra=[[s.hit+' de '+words.length,'recordadas'],[s.bad,'marcadas de más']];const q=(s.hit-s.bad)/words.length;
+  c.extra=[[s.hit+' de '+words.length,'recordadas'],[s.bad,'marcadas de más']];c.rec={a:s.hit,b:c.im??P().ses?.im,n:words.length,f:s.bad};const q=(s.hit-s.bad)/words.length;
   if(q>=.9)c.level=Math.min(10,c.level+1);else if(q<.6)c.level=Math.max(1,c.level-1);
 },
 async color(c){
-  const K=[['AZUL','#5cb8ff'],['ROJO','#ff6a57'],['AMARILLO','#ffd83d'],['BLANCO','#ffffff']],N=20;
+  const K=[['AZUL','#5cb8ff'],['ROJO','#ff6a57'],['AMARILLO','#ffd83d'],['BLANCO','#ffffff']],N=20,hard=[],easy=[];
   for(let t=0;t<N;t++){c.bar(t/N);
     const L=c.level,w=R(4),k=Math.random()<.35+L*.055?(w+1+R(3))%4:w,read=L>=5&&Math.random()<.35;
     stage.innerHTML=`<div class="panel"><span class="q">${read?'¿Qué palabra está ESCRITA?':'¿De qué COLOR está pintada?'}</span><span class="x" style="color:${K[k][1]}">${K[w][0]}</span></div><div class="ans"></div>${SAY}`;
     const r=await c.choose(stage.querySelector('.ans'),K.map(x=>x[0].toLowerCase().replace(/^./,m=>m.toUpperCase()))),ans=read?w:k,ok=r.i===ans;
-    if(ok)c.rts.push(r.rt);c.score(ok,r.rt<(3400-L*210)*calm());await c.say(ok,ok?'':`Era ${K[ans][0].toLowerCase()}`);
+    if(ok){c.rts.push(r.rt);(k===w?easy:hard).push(r.rt)}c.score(ok,r.rt<(3400-L*210)*calm());await c.say(ok,ok?'':`Era ${K[ans][0].toLowerCase()}`);
   }
+  if(hard.length>2&&easy.length>2)c.rec={a:med(hard),b:med(easy)};
 },
 async regla(c){
   const N=20;let rule=R(2),run=0;const sw=[],same=[];
@@ -343,6 +422,7 @@ async regla(c){
     const r=await c.choose(stage.querySelector('.ans'),rule?['Menor','Mayor']:['Par','Impar']),ans=rule?+(n>5):n%2,ok=r.i===ans;
     if(ok){c.rts.push(r.rt);if(t)(ch?sw:same).push(r.rt)}c.score(ok,r.rt<(3200-L*200)*calm());await c.say(ok,ok?'':`${n} es ${rule?(n>5?'mayor':'menor')+' que 5':n%2?'impar':'par'}`);
   }
+  if(sw.length>2&&same.length>2)c.rec={a:med(sw),b:med(same)};
   if(sw.length&&same.length){const d=med(sw)-med(same);c.note=d>50?`Al cambiar de regla tardaste ${secs(d)} más. Es el «coste del cambio», y le pasa a todo el mundo.`:'Cambiaste de regla casi sin perder tiempo.'}
 },
 async calculo(c){const N=12;for(let t=0;t<N;t++){c.bar(t/N);const L=c.level,r=await sum(c,L);if(r.ok)c.rts.push(r.rt);c.score(r.ok,r.rt<(6500+L*900)*calm())}},
@@ -353,14 +433,14 @@ async series(c){const N=8;
     c.score(ok,true,2);await c.say(ok,`${ok?'¡Bien!':'Era '+s.a+'.'} ${s.y}`,ok?1700:3800)}
 },
 async palabras(c){
-  const letter=P().hist.filter(h=>h.g==='palabras').length%2,q=letter?pick(['P','M','C','T','R']):pick(['animales','frutas y verduras','cosas de la cocina','oficios','ciudades y pueblos','prendas de ropa']);
+  const letter=P().hist.filter(h=>h.g==='palabras').length%2===1,q=letter?pick(['P','M','C','T','R']):pick(['animales','frutas y verduras','cosas de la cocina','oficios','ciudades y pueblos','prendas de ropa']);
   stage.innerHTML=`<h2>${letter?'Palabras que empiecen por '+q:'Escribe '+q}</h2><p><b id="f-t" style="font-size:2rem">60</b> segundos</p><form class="row" id="f" style="width:100%;max-width:520px;flex-wrap:nowrap"><input id="f-in" aria-label="Escribe una palabra" autocomplete="off" autocapitalize="none" maxlength="30" enterkeyhint="done"><button>Añadir</button></form>${SAY}<ul class="words" id="f-l"></ul>`;
   const seen=new Set(),inp=$('f-in'),say=stage.querySelector('.say');inp.focus();
   $('f').onsubmit=e=>{e.preventDefault();const w=plain(inp.value);inp.value='';inp.focus();if(w.length<2)return;
     if(seen.has(w)){say.textContent='Esa ya la has dicho';return}if(letter&&w[0]!==q.toLowerCase()){say.textContent='Tiene que empezar por '+q;return}
     seen.add(w);beep(720);say.textContent=seen.size+(seen.size===1?' palabra':' palabras');const li=document.createElement('li');li.textContent=w;$('f-l').prepend(li)};
   const end=performance.now()+6e4;for(let l;(l=end-performance.now())>0;){$('f-t').textContent=Math.ceil(l/1000);c.bar(1-l/6e4);await c.wait(200)}
-  c.value=seen.size;c.extra=[[seen.size,seen.size===1?'palabra':'palabras']];
+  c.value=seen.size;c.rec={k:+letter};c.extra=[[seen.size,seen.size===1?'palabra':'palabras']];
 }};
 async function ask(c,words,title){
   const cats=Object.keys(WORDS).filter(k=>WORDS[k].split(' ').some(w=>words.includes(w)));
@@ -404,7 +484,7 @@ function serie(L){
 }
 
 /* ---------- Partida: presentación, juego y resultado ---------- */
-function quit(){if(C)C.dead=true;C=null;$('play').hidden=true;$('views').inert=false;document.querySelector('nav').inert=false;stage.innerHTML='';render()}
+function quit(){if(C)C.dead=true;C=null;if(cloud.wait&&!cloud.busy){const w=cloud.wait;cloud.wait=null;cloud.take(w)}$('play').hidden=true;$('views').inert=false;document.querySelector('nav').inert=false;stage.innerHTML='';render()}
 async function play(id,step){ // step: true dentro del paseo
   if(C)C.dead=true;const phase=id==='lista1'?1:id==='lista2'?2:undefined,g=phase?'lista':id,c=C=new Ctx(g),me=P();
   $('play').hidden=false;$('play').scrollTop=0;$('views').inert=true;document.querySelector('nav').inert=true;$('g-name').textContent=G[g].n;c.show();c.bar(0);
@@ -412,10 +492,10 @@ async function play(id,step){ // step: true dentro del paseo
   const intro=c.choose(stage.querySelector('.ans'),['Empezar']);stage.querySelector('.ans button').focus({preventScroll:true});await intro;
   const words=phase===2?me.ses.words:[],prev=me.hist.filter(h=>h.g===g).map(h=>h.v),was=c.level;
   const rec=await PLAY[g](c,words,phase);c.bar(1);c.keys=null;
-  if(rec!==false){me.lv[g]=c.level;me.hist.push({t:Date.now(),g,v:c.value??c.level})}
+  if(rec!==false){me.lv[g]=c.level;me.hist.push(cleanPlay({t:Date.now(),g,v:c.value??c.level,...(c.n?{h:c.hits,n:c.n}:{}),...(c.rts.length?{r:med(c.rts)}:{}),...c.rec}))}
   let end=false;
-  if(step&&me.ses){if(phase===1)me.ses.words=words;me.ses.i++;if(me.ses.i>=me.ses.steps.length){end=true;me.days[day()]=1}}
-  save();
+  if(step&&me.ses){if(phase===1){me.ses.words=words;me.ses.im=c.im}me.ses.i++;if(me.ses.i>=me.ses.steps.length){end=true;me.days[day()]=1}}
+  save(me);
   if(rec===false)return play(me.ses.steps[me.ses.i],true);
   const best=Math.max(0,...prev),v=c.value??c.level;c.show();
   const st=c.extra||[[`${c.hits} de ${c.n}`,'aciertos'],...(c.rts.length?[[secs(med(c.rts)),'respuesta habitual']]:[])];
@@ -429,7 +509,7 @@ async function play(id,step){ // step: true dentro del paseo
 function plan(long){const last=g=>P().hist.findLast(h=>h.g===g)?.t||0,old=(...a)=>mix(a).sort((x,y)=>last(x)-last(y)),
   m=old('camino','parejas'),a=old('color','regla','calculo'),r=old('series','palabras');
   return long?['lista1','mirada',m[0],a[0],r[0],'busca',m[1],a[1],r[1],'lista2']:['lista1','mirada',m[0],a[0],r[0],'lista2']}
-function session(){const p=P();if(!p.ses||p.ses.date!==day()){p.ses={date:day(),steps:plan(p.long),i:0,words:[]};save()}return p.ses}
+function session(){const p=P();if(!p.ses||p.ses.date!==day()){p.ses={date:day(),steps:plan(p.long),i:0,words:[],im:0};save()}return p.ses}
 const stepName=s=>s==='lista1'?'La lista: aprender':s==='lista2'?'La lista: recordar':G[s].n;
 function week(){const d=new Date(),k=(d.getDay()+6)%7;return[...'LMXJVSD'].map((l,i)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-k+i);return{l,on:!!P().days[day(x)],hoy:i===k}})}
 
@@ -463,17 +543,60 @@ function render(){
   const lastW=p.hist.findLast(h=>h.g==='palabras')?.v;
   $('p-bars').innerHTML=Object.entries(G).map(([id,g])=>{const l=id==='palabras'?lastW:p.lv[id];return`<div><span>${g.n}</span><i><u style="width:${l?Math.min(100,id==='palabras'?l*4:l*10):0}%;background:${AREA[g.a][1]}"></u></i><span>${l==null?'Sin jugar':id==='palabras'?l+' pal.':'Nivel '+l}</span></div>`}).join('');
   $('s-who').innerHTML=D.people.map((x,i)=>`<option value="${i}" ${i===D.cur?'selected':''}>${esc(x.name)}</option>`).join('');
-  $('s-big').checked=D.big;$('s-calm').checked=D.calm;$('s-snd').checked=D.snd;chart();
+  $('s-big').checked=D.big;$('s-calm').checked=D.calm;$('s-snd').checked=D.snd;chart();diary();reading();tell(cloud.say);
 }
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, one=v=>v.toFixed(1).replace('.',',').replace(',0',''), dateOf=d=>{const[y,m,x]=d.split('-');return new Date(y,m-1,x)};
+const byDay=h=>{const m=new Map();for(const x of h){const d=day(new Date(x.t));m.has(d)?m.get(d).push(x):m.set(d,[x])}return[...m]};
 function chart(){
-  const e=$('chart'),g=$('p-game').value,h=P().hist.filter(x=>x.g===g).slice(-20),W=e.clientWidth,H=240,pal=g==='palabras';
-  $('p-say').textContent=h.length<2?'Cuando juegues dos o más partidas, aquí verás la línea.':`${pal?'Palabras en un minuto':'Nivel, del 1 al 10'}, en tus últimas ${h.length} partidas.`;
+  const e=$('chart'),g=$('p-game').value,h=byDay(P().hist.filter(x=>x.g===g)).slice(-30).map(([d,l])=>({d,v:mean(l.map(x=>x.v))})),W=e.clientWidth,H=240,pal=g==='palabras';
+  $('p-say').textContent=h.length<2?'Cuando lo juegues en dos días distintos, aquí verás la línea.':`${pal?'Palabras en un minuto':'Nivel, del 1 al 10'}: media de cada día, en los últimos ${h.length} días que jugaste.`;
   e.style.display=h.length<2?'none':'block';if(h.length<2||!W)return;
-  const top=pal?Math.max(10,...h.map(x=>x.v)):10,X=i=>38+i*(W-80)/(h.length-1),Y=v=>H-34-v/top*(H-64),f=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}),z=h.at(-1);
+  const top=pal?Math.max(10,...h.map(x=>x.v)):10,X=i=>38+i*(W-80)/(h.length-1),Y=v=>H-34-v/top*(H-64),f=d=>dateOf(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'}),z=h.at(-1);
   e.innerHTML=[0,top/2,top].map(v=>`<path d="M34 ${Y(v)}H${W-10}" stroke="var(--line)" opacity=".5"/><text x="26" y="${Y(v)+5}" text-anchor="end" font-size="15" fill="var(--ink)">${Math.round(v)}</text>`).join('')
    +`<path d="M${h.map((x,i)=>X(i)+' '+Y(x.v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`+h.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="5" fill="#c43c20"/>`).join('')
-   +`<text x="${X(h.length-1)}" y="${Y(z.v)-12}" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">${z.v}</text><text x="34" y="${H-6}" font-size="15" fill="var(--ink)">${f(h[0].t)}</text><text x="${W-10}" y="${H-6}" text-anchor="end" font-size="15" fill="var(--ink)">${f(z.t)}</text>`;
+   +`<text x="${X(h.length-1)}" y="${Y(z.v)-12}" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">${one(z.v)}</text><text x="34" y="${H-6}" font-size="15" fill="var(--ink)">${f(h[0].d)}</text><text x="${W-10}" y="${H-6}" text-anchor="end" font-size="15" fill="var(--ink)">${f(z.d)}</text>`;
 }
+let logN=14;
+function diary(){
+  const p=P(),m=new Map(byDay(p.hist));for(const d in p.days)if(!m.has(d))m.set(d,[]);const all=[...m].sort((a,b)=>a[0]<b[0]?1:-1);
+  $('p-log').innerHTML=all.slice(0,logN).map(([d,l])=>{const last={};for(const x of l)last[x.g]=x;
+    return`<li><strong>${dateOf(d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}${p.days[d]?' · paseo completo':''}</strong><span>${Object.values(last).map(x=>`${G[x.g].n}: ${x.g==='palabras'?x.v+' palabras':'nivel '+x.v}`).join(' · ')}</span></li>`}).join('')||'<li>Aún no hay días guardados. El primero aparecerá al terminar un juego.</li>';
+  $('p-more').hidden=all.length<=logN}
+
+/* ---------- Interpretación ----------
+   Compara a cada persona consigo misma. Se apartan las dos primeras partidas (efecto de práctica) y se comparan
+   las tres últimas con las diez anteriores. Solo hay cambio si supera la variación propia. Umbrales de la app, no clínicos. */
+const NEED=8;
+function trend(l){if(l.length<NEED)return null;const v=l.slice(2).map(x=>x.v),now=mean(v.slice(-3)),old=v.slice(-13,-3),was=mean(old),sd=Math.sqrt(mean(old.map(x=>(x-was)**2))),lim=Math.max(l[0].g==='palabras'?2:1,sd),d=now-was;return{now,was,k:d>=lim?'up':d<=-lim?'down':'flat'}}
+function pace(l){ // velocidad frente a acierto
+  const u=l.filter(x=>x.r&&x.n).slice(2);if(u.length<6)return'';const a=u.slice(-3),b=u.slice(-13,-3);if(Math.abs(mean(a.map(x=>x.v))-mean(b.map(x=>x.v)))>1)return''; // con otra dificultad no son comparables
+  const dr=mean(a.map(x=>x.r))/mean(b.map(x=>x.r))-1,dh=mean(a.map(x=>x.h/x.n))-mean(b.map(x=>x.h/x.n));
+  return dr<-.1&&dh<-.05?'Vas más deprisa, pero fallas más. Prueba a frenar un poco: aquí suma acertar.':dr>.1&&dh>.05?'Vas más despacio y aciertas más. Es una estrategia prudente, frecuente con la edad, y no significa que pienses peor.':dr<-.1?'Respondes más rápido sin perder acierto.':dr>.1&&dh<-.05?'Tardas más y fallas más que en tus partidas anteriores. Si coincide con cansancio o malas noches, espera a otro día para valorarlo.':''}
+const NET={
+ color:['Frenar la lectura automática se relaciona con la corteza cingulada anterior y zonas del lóbulo frontal.','https://www.ocf.berkeley.edu/~denee/assets/neeirmeta.pdf','Metaanálisis de 47 estudios'],
+ regla:['Cambiar de regla se relaciona con una red que une la zona frontal inferior y la parietal posterior.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6871679','Metaanálisis sobre cambio de tarea'],
+ camino:['Retener lugares en orden se relaciona con la corteza parietal posterior derecha, que mantiene un mapa del espacio.','https://research.birmingham.ac.uk/en/publications/neuronal-substrates-of-corsi-block-span-lesion-symptom-mapping-an','Estudio de lesiones con los bloques de Corsi'],
+ lista:['Recordar palabras tras una pausa se relaciona con el hipocampo, sobre todo el izquierdo, aunque la relación con su tamaño varía entre estudios.','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6236013/','Estudio con mayores sanos'],
+ palabras:['Buscar por letra se apoya más en zonas frontales, y buscar por tema, en zonas temporales.','https://www.cambridge.org/core/journals/journal-of-the-international-neuropsychological-society/article/role-of-frontal-versus-temporal-cortex-in-verbal-fluency-as-revealed-by-voxelbased-lesion-symptom-mapping/86562C8AF93BFCC9626A481CC90ECBCE','Estudio de lesiones y fluidez verbal']};
+const READ={ // lo propio de cada juego, con al menos tres partidas que tengan el dato
+ mirada(l,lv){return`En el nivel ${lv}, la imagen dura ${[900,650,480,360,270,200,150,110,80,55][lv-1]} milésimas de segundo${D.calm?' (la mitad más, con ritmo tranquilo)':''}. Cuanto menos necesitas, más rápido captas el centro y los lados a la vez.`},
+ camino(l,lv){const[n,b]=[[3,0],[4,0],[3,1],[5,0],[4,1],[6,0],[5,1],[7,0],[6,1],[8,0]][lv-1];return`Trabajas con recorridos de ${n} casillas${b?' al revés, que piden retener y además dar la vuelta':''}.`},
+ color(l){const u=l.filter(x=>x.a&&x.b).slice(-5);if(u.length<3)return'';const d=mean(u.map(x=>x.a-x.b));return d>50?`Tardas ${secs(d)} más cuando el color y la palabra se contradicen. Es el efecto Stroop: leer es automático y hay que frenarlo. Le ocurre a casi todo el mundo.`:'El conflicto entre color y palabra apenas te frena.'},
+ regla(l){const u=l.filter(x=>x.a&&x.b).slice(-5);if(u.length<3)return'';const d=mean(u.map(x=>x.a-x.b));return d>50?`Cambiar de pregunta te cuesta ${secs(d)} más que repetirla. Ese coste es normal; lo interesante es si baja con las semanas.`:'Cambias de pregunta casi sin coste.'},
+ lista(l){const u=l.filter(x=>x.b&&x.n).slice(-5);if(u.length<3)return'';const k=u.reduce((s,x)=>s+x.a,0)/u.reduce((s,x)=>s+x.b,0),f=mean(u.map(x=>x.f||0));
+   return(k>=.9?'Tras la pausa conservas casi todo lo que reconociste al principio: lo aprendido se fija.':k>=.7?'Tras la pausa pierdes algunas palabras. Agruparlas por tipo al aprenderlas suele ayudar.':'Con la pausa se te escapan bastantes. Tómate más tiempo al aprenderlas e inventa una escena que las una.')+(f>=2?' Además marcas palabras que no estaban: te suenan, pero sonar no es recordar. Marca solo las seguras.':'')},
+ palabras(l){const a=l.filter(x=>x.k===1).slice(-4),b=l.filter(x=>x.k===0).slice(-4);if(a.length<2||b.length<2)return'';return`Por tema dices ${one(mean(b.map(x=>x.v)))} palabras de media, y por letra, ${one(mean(a.map(x=>x.v)))}. Son dos búsquedas distintas: una sigue significados y la otra, sonidos.`}};
+const TAG={up:'Al alza',flat:'Estable',down:'A la baja'};
+function reading(){
+  const p=P(),by=Object.keys(G).map(g=>[g,p.hist.filter(x=>x.g===g)]),seen=by.filter(x=>x[1].length),t=Object.fromEntries(seen.map(([g,l])=>[g,trend(l)])),c=k=>seen.filter(([g])=>t[g]?.k===k).length,num=n=>n===1?'un juego':n+' juegos';
+  const ready=seen.filter(([g])=>t[g]).length,up=c('up'),dn=c('down'),fl=c('flat');
+  $('r-sum').textContent=!seen.length?`Cuando juegues, aquí verás una lectura de cada juego. Para hablar de tendencia hacen falta ${NEED} partidas.`:!ready?`Todavía es pronto para hablar de tendencias: hacen falta ${NEED} partidas de un juego. Las primeras mejoras suelen venir de conocer la prueba.`
+   :`De ${num(ready)} con datos suficientes: ${[up&&`${up} al alza`,fl&&`${fl} estable${fl>1?'s':''}`,dn&&`${dn} a la baja`].filter(Boolean).join(', ')}. `+(dn>=3?'Que bajen varios a la vez apunta más a una mala racha (sueño, cansancio, preocupaciones, medicación) que a una capacidad concreta, pero esto no lo puede confirmar un juego. Si dura semanas, coméntalo con tu médico.':dn?'Una bajada aislada suele ser variación normal. Mírala de nuevo tras varias sesiones.':up?'Mejorar aquí indica que dominas mejor estos juegos.':'Mantenerse también es un buen resultado.');
+  $('r-cards').innerHTML=seen.map(([g,l])=>{const x=t[g],u=g==='palabras'?'palabras':'nivel',lv=p.lv[g]||1,own=READ[g]?.(l,lv)||'',sp=pace(l),n=NET[g];
+    return`<article><header><h3>${G[g].n}</h3><span class="tag ${x?x.k:''}">${x?TAG[x.k]:`${l.length} de ${NEED} partidas`}</span></header>`+
+     (x?`<p>${u==='nivel'?'Nivel medio':'Palabras de media'}: ${one(x.now)} en las tres últimas, frente a ${one(x.was)} en las anteriores.</p>`:'')+(own?`<p>${own}</p>`:'')+(sp?`<p>${sp}</p>`:'')+
+     (n?`<p class="mut">${n[0]} <a href="${n[1]}" target="_blank" rel="noopener">${n[2]}</a></p>`:'')+'</article>'}).join('');
+  const no=by.filter(x=>!x[1].length).map(x=>G[x[0]].n);$('r-none').textContent=seen.length&&no.length?`Sin partidas todavía: ${no.join(', ')}.`:''}
 const SRC=[
  ['Mirada amplia','Inspirado en la prueba de campo visual útil de Ball y colaboradores (1988), base del entrenamiento de velocidad de ACTIVE.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3823497','Artículo sobre campo visual útil'],
  ['Camino de luces','Basado en los bloques de Corsi, creados en 1972 en la Universidad McGill, en una tesis dirigida por Brenda Milner.','https://en.wikipedia.org/wiki/Corsi_block-tapping_test','Historia de la prueba'],
@@ -481,6 +604,7 @@ const SRC=[
  ['Color o palabra','El efecto que describió J. R. Stroop en 1935.','https://psychclassics.yorku.ca/Stroop/','Artículo original'],
  ['Cambio de regla','Paradigma de cambio de tarea, estudiado desde Jersild (1927).','https://www.psychologie.uni-freiburg.de/Members/kiesel/Publications/Kieseletal2010PsychologicalBulletin.pdf/at_download/file','Revisión de Kiesel y otros (2010)'],
  ['¿Qué sigue?','El entrenamiento de razonamiento de ACTIVE trabajaba problemas con un patrón en serie.','https://www.aafp.org/afp/2003/0215/p865','Resumen del ensayo de 2002'],
+ ['Interpretación de resultados','Las primeras mejoras suelen deberse a la práctica con la propia prueba. En adultos sanos, Bartels y otros (2010) las vieron sobre todo al principio, con una meseta a partir del tercer mes.','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2955045/','Estudio en PMC'],
  ['Resto de juegos','El pez rebelde, Parejas, Cuentas al vuelo y Lluvia de palabras son ejercicios clásicos de atención, memoria, cálculo y fluidez verbal. No citamos un ensayo que los respalde como entrenamiento.'],
  ['ACTIVE, a 20 años','Datos de demencia publicados en 2026. Quien recibió refuerzo podía ser distinto de partida, así que hay que leerlos con cautela.','https://www.hopkinsmedicine.org/news/newsroom/news-releases/2026/02/cognitive-speed-training-linked-to-lower-dementia-incidence-up-to-20-years-later','Nota de Johns Hopkins'],
  ['Tres días por semana','Lampit y otros, 2014: 51 ensayos con personas mayores sanas. Efecto pequeño, nulo con más de tres sesiones semanales y también al entrenar solo en casa.','https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1001756','Estudio en PLOS Medicine'],
@@ -492,22 +616,23 @@ $('p-game').innerHTML=Object.entries(G).map(([k,g])=>`<option value="${k}">${g.n
 const go=v=>{for(const m of document.querySelectorAll('#views>main'))m.hidden=m.id!=='v-'+v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);chart()};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('v-juegos').onclick=e=>{const b=e.target.closest('[data-g]');if(b)play(b.dataset.g)};
+$('p-more').onclick=()=>{logN+=30;diary()};
 $('g-out').onclick=quit;$('p-game').onchange=chart;
 $('b-go').onclick=()=>{const s=session();s.i>=s.steps.length?go('juegos'):play(s.steps[s.i],true)};
-$('b-len').onclick=()=>{P().long=!P().long;P().ses=null;render();save()};
+$('b-len').onclick=()=>{P().long=!P().long;P().ses=null;save(P());render()};
 $('s-who').onchange=e=>{D.cur=+e.target.value;save();render()};
 $('s-add').onclick=()=>{const n=$('s-new').value.trim();if(!n)return $('s-new').focus();if(D.people.length>=12)return;
   const one=D.people[0];if(D.people.length===1&&one.name==='Yo'&&!one.hist.length&&!one.ses?.i)D.people=[];
-  D.people.push(fresh(n));D.cur=D.people.length-1;$('s-new').value='';save();render()};
+  D.people.push(fresh(n));D.cur=D.people.length-1;$('s-new').value='';save(P());render()};
 for(const[k,i]of[['big','s-big'],['calm','s-calm'],['snd','s-snd']])$(i).onchange=e=>{D[k]=e.target.checked;save();render()};
 $('s-copy').onclick=async()=>{const t=$('s-data');t.value=JSON.stringify(D);t.select();try{await navigator.clipboard.writeText(t.value);$('s-say').textContent='Copiado. Pégalo en una nota o en un correo para ti.'}catch(e){$('s-say').textContent='El texto está seleccionado: cópialo desde el menú del móvil.'}};
 let arm=0;const twice=(k,msg)=>{if(arm===k){arm=0;return true}arm=k;$('s-say').textContent=msg;return false};
 $('s-load').onclick=()=>{let o;try{o=clean(JSON.parse($('s-data').value))}catch(e){}if(!o){$('s-say').textContent='Ese texto no es una copia válida. Pega la copia completa.';return}
-  if(!twice(1,'Esto sustituye los datos de este dispositivo. Pulsa otra vez para confirmar.'))return;D=o;save();render();$('s-say').textContent='Datos recuperados.'};
-$('s-del').onclick=()=>{if(!twice(2,`Se borrará todo el progreso de ${P().name}. Pulsa otra vez para confirmar.`))return;D.people.splice(D.cur,1);if(!D.people.length)D.people=[fresh('Yo')];D.cur=0;save();render();$('s-say').textContent='Borrado.'};
+  o.people.forEach(join);D.people=D.people.filter((p,i)=>!blank(p)||D.people.length===1);D.cur=Math.min(D.cur,D.people.length-1);save(P());render();$('s-say').textContent='Partidas añadidas a las que ya tenías.'};
+$('s-del').onclick=()=>{if(!twice(2,`Se borrará todo el progreso de ${P().name}. Pulsa otra vez para confirmar.`))return;forget(P());D.people.splice(D.cur,1);if(!D.people.length)D.people=[fresh('Yo')];D.cur=0;save();render();$('s-say').textContent='Borrado.'};
 const ro=new ResizeObserver(chart);ro.observe($('v-progreso'));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!C)render()});
-render();go('hoy');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!C)render();flush()}});
+render();go('hoy');connect();
 }
 </script>
 </body>
