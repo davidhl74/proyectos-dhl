@@ -594,7 +594,7 @@ function reading(){
    :`De ${num(ready)} con datos suficientes: ${[up&&`${up} al alza`,fl&&`${fl} estable${fl>1?'s':''}`,dn&&`${dn} a la baja`].filter(Boolean).join(', ')}. `+(dn>=3?'Que bajen varios a la vez apunta más a una mala racha (sueño, cansancio, preocupaciones, medicación) que a una capacidad concreta, pero esto no lo puede confirmar un juego. Si dura semanas, coméntalo con tu médico.':dn?'Una bajada aislada suele ser variación normal. Mírala de nuevo tras varias sesiones.':up?'Mejorar aquí indica que dominas mejor estos juegos.':'Mantenerse también es un buen resultado.');
   $('r-cards').innerHTML=seen.map(([g,l])=>{const x=t[g],u=g==='palabras'?'palabras':'nivel',lv=p.lv[g]||1,own=READ[g]?.(l,lv)||'',sp=pace(l),n=NET[g];
     return`<article><header><h3>${G[g].n}</h3><span class="tag ${x?x.k:''}">${x?TAG[x.k]:`${l.length} de ${NEED} partidas`}</span></header>`+
-     (x?`<p>${u==='nivel'?'Nivel medio':'Palabras de media'}: ${one(x.now)} en las tres últimas, frente a ${one(x.was)} en las anteriores.</p>`:'')+(own?`<p>${own}</p>`:'')+(sp?`<p>${sp}</p>`:'')+
+     (x?`<p>${u==='nivel'?'Nivel medio':'Palabras de media'}: ${one(x.now)} en las tres últimas, frente a ${one(x.was)} en las anteriores.</p>`:'<p>Aún es pronto para ver una tendencia.</p>')+(own?`<p>${own}</p>`:'')+(sp?`<p>${sp}</p>`:'')+
      (n?`<p class="mut">${n[0]} <a href="${n[1]}" target="_blank" rel="noopener">${n[2]}</a></p>`:'')+'</article>'}).join('');
   const no=by.filter(x=>!x[1].length).map(x=>G[x[0]].n);$('r-none').textContent=seen.length&&no.length?`Sin partidas todavía: ${no.join(', ')}.`:''}
 const SRC=[
