@@ -19,7 +19,7 @@ header p{max-width:60ch;margin:0 0 22px}
 #cp,.b.o{background:transparent;color:#fff}
 .b:focus-visible,summary:focus-visible{outline:3px solid #1b1214;outline-offset:3px}
 main{padding:0 16px 48px}
-li{margin:6px 0}a{color:#a30d25}
+li{margin:8px 0}a{color:#a30d25}
 summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
 .n{color:#5d4d50;font-size:15px}h3{font-size:20px;margin:22px 0 4px}ol{padding-left:26px}
 .mo{display:none}@media(pointer:coarse){.mo{display:block}.pc{display:none!important}#cp{background:#fff;color:#a30d25}.b{width:100%;justify-content:center;margin-right:0}}
@@ -37,22 +37,25 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
 </div></header>
 <main><div class="w">
 <section class="mo">
-<h2>Estadísticas en directo en el móvil</h2>
-<p>Se prepara una sola vez. Después basta con abrir el marcador.</p>
-<h3>iPhone (Safari)</h3>
+<h2>Prepáralo en tu iPhone</h2>
+<p>Solo la primera vez. Hazlo en Safari: si estás viendo esto dentro de la app de Claude, abre antes la página en Safari.</p>
 <ol>
-<li>Pulsa «Copiar el código», arriba.</li>
-<li>Pulsa Compartir y «Añadir marcador». Llámalo <b>Casademont</b> y guárdalo.</li>
-<li>Abre Marcadores, edita «Casademont», borra su dirección y pega el código.</li>
-<li>Entra en la web de la FEB con Safari y abre el marcador «Casademont».</li>
+<li><b>Copia el código</b> con el botón blanco de arriba.</li>
+<li><b>Crea un marcador.</b> Pulsa Compartir y «Añadir marcador». Si no ves Compartir, está en el menú «···». Llámalo <b>Casademont</b> y guárdalo.</li>
+<li><b>Cambia su dirección.</b> Abre Marcadores, mantén pulsado «Casademont» y elige Editar. Borra la dirección, pega el código y guarda.</li>
 </ol>
-<h3>Android (Chrome)</h3>
+<h2>Durante el partido</h2>
 <ol>
-<li>Pulsa «Copiar el código», arriba.</li>
-<li>En el menú ⋮, pulsa la estrella. Edita ese marcador, llámalo <b>Casademont</b>, borra su URL y pega el código.</li>
-<li>Entra en la web de la FEB, escribe «Casademont» en la barra de direcciones y elige el marcador de la lista.</li>
+<li>Pulsa «Abrir la web de la FEB» y comprueba que se abre en Safari.</li>
+<li>Sin salir de esa página, abre Marcadores y pulsa <b>Casademont</b>.</li>
+<li>Si no encuentra el partido, entra en la página del partido y repite el paso 2.</li>
 </ol>
-<p>Si no encuentra el partido, entra en la página del partido y abre el marcador allí.</p>
+<details><summary>Tengo un Android</summary>
+<ol>
+<li>Copia el código y, en el menú ⋮ de Chrome, pulsa la estrella.</li>
+<li>Edita ese marcador, llámalo «Casademont» y pega el código en la URL.</li>
+<li>En la web de la FEB, escribe «Casademont» en la barra de direcciones y elige el marcador.</li>
+</ol></details>
 </section>
 <section class="pc">
 <h2>Estadísticas en directo en el ordenador</h2>
@@ -78,8 +81,7 @@ function casademont(demo) {
   }
   const host = doc.createElement('div'); if (!demo) host.id = OLD;
   const root = host.attachShadow({ mode: 'open' });
-  const css = new CSSStyleSheet();
-  css.replaceSync(`
+  const css = `
 :host{all:initial;display:block}
 :host(.full){position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -106,9 +108,17 @@ td:first-child{max-width:44vw;overflow:hidden;text-overflow:ellipsis}.tot td{fon
 ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid #eadfe1}
 li time{color:#5d4d50}li.mine{box-shadow:inset 4px 0 #c8102e;padding-left:12px}
 svg{display:block;width:100%;height:auto}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
-.n{color:#5d4d50;font-size:14px}.pick button{display:block;border:1px solid #c8102e;border-radius:8px;margin:8px 0}`);
-  root.adoptedStyleSheets = [css];
+.n{color:#5d4d50;font-size:14px}.pick button{display:block;border:1px solid #c8102e;border-radius:8px;margin:8px 0}
+:host(.full){-webkit-text-size-adjust:100%;overscroll-behavior:contain}
+:host(.full) .top{padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:2}
+:host(.full) .body{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:520px){nav button{padding:0 5px;font-size:14px}nav{justify-content:space-between}.top{padding-bottom:10px}.sc{margin:0;gap:2px 12px}.sc .pts{font-size:52px}}
+@media(max-height:480px){:host(.full) .top{position:static}}`;
   root.innerHTML = '<div class="app"><div class="top"><div class="in"><div class="bar"><span id="up" role="status">Conectando con la FEB…</span><button id="x">Cerrar</button></div><div id="hd"></div></div></div><div class="err" role="alert"></div><div class="in"><nav></nav><div class="body"></div></div></div>';
+  /* Safari anterior a iOS 16.4 no admite hojas construidas. */
+  try { const c = new CSSStyleSheet(); c.replaceSync(css); root.adoptedStyleSheets = [c]; }
+  catch { const st = doc.createElement('style'); st.textContent = css; root.prepend(st); }
   const $ = s => root.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -138,7 +148,11 @@ svg{display:block;width:100%;height:auto}.two{display:grid;grid-template-columns
   async function api(path) {
     for (let n = 0; n < 2; n++) {
       const t = token || await getToken();
-      const r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + t }, signal: AbortSignal.timeout(15000) });
+      const ac = new AbortController(), stop = setTimeout(() => ac.abort(), 15000);
+      let r;
+      try { r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + t }, signal: ac.signal }); }
+      catch { throw Error('No hay respuesta de la FEB.'); }
+      finally { clearTimeout(stop); }
       if (r.status === 401 && !n) { if (token === t) await renew(); continue; }
       if (!r.ok) throw Error('La FEB ha respondido con el error ' + r.status + '.');
       return r.json();
@@ -197,6 +211,7 @@ svg{display:block;width:100%;height:auto}.two{display:grid;grid-template-columns
     return [0, 1].map(i => ({ ...(ts[i] || {}), ...(box[i] || {}) }));
   };
   const names = () => [0, 1].map(i => teams(head())[i]?.name || (i ? 'Visitante' : 'Local'));
+  const short = i => { const w = names()[i].trim().split(/\s+/)[0]; return w.length > 2 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : names()[i]; };
   const mine = () => isCZ(names()[1]) && !isCZ(names()[0]) ? 1 : 0;
   const per = q => num(q) > 4 ? 'Pr. ' + (num(q) - 4) : 'C' + num(q);
   const tone = i => i === mine() ? 'z' : 'r';
@@ -251,7 +266,7 @@ svg{display:block;width:100%;height:auto}.two{display:grid;grid-template-columns
   function draw() {
     const h = head(), N = names(), T = teams(h);
     $('#hd').innerHTML = `<div class="sc"><b>${esc(N[0])}</b><div class="pts">${show(T[0]?.pts)}-${show(T[1]?.pts)}</div><b>${esc(N[1])}</b></div><div class="ck">${over() ? 'Final' : has(h.time) && num(h.quarter) ? per(h.quarter) + ' · ' + esc(h.time) : 'Sin empezar' + (h.starttime ? ' · ' + esc(h.starttime) : '')}</div>`;
-    const tabs = [['res', 'Resumen'], ['t' + mine(), names()[mine()]], ['t' + (1 - mine()), names()[1 - mine()]], ['jug', 'Jugadas'], ['tir', 'Tiros']];
+    const tabs = [['res', 'Resumen'], ['t' + mine(), short(mine())], ['t' + (1 - mine()), short(1 - mine())], ['jug', 'Jugadas'], ['tir', 'Tiros']];
     const nx = $('nav').scrollLeft, sx = [...root.querySelectorAll('.body .sx')].map(e => e.scrollLeft), foc = root.activeElement?.dataset?.t;
     $('nav').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === tab}">${esc(l)}</button>`).join('');
     $('.body').innerHTML = views[tab]();
@@ -282,7 +297,7 @@ svg{display:block;width:100%;height:auto}.two{display:grid;grid-template-columns
   bm.href = code;
   bm.onclick = e => { e.preventDefault(); msg.textContent = 'No lo pulses aquí: arrástralo a la barra de marcadores y púlsalo en la web de la FEB.'; };
   document.getElementById('cp').onclick = async () => {
-    try { await navigator.clipboard.writeText(code); msg.textContent = 'Código copiado. Pégalo como dirección de un marcador.'; }
+    try { await navigator.clipboard.writeText(code); msg.textContent = 'Código copiado. Sigue con el paso 2.'; }
     catch { msg.textContent = 'El navegador no ha dejado copiar. Abre esta página en Safari o Chrome y vuelve a intentarlo.'; }
   };
   /* Datos inventados, coherentes entre sí, para la demostración. */
