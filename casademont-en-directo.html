@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casademont en directo</title>
-<meta name="claude:search" content="Marcador y estadísticas en directo del Casademont Zaragoza femenino. Se instala como un botón de marcadores que se pulsa en la web Baloncesto en Vivo de la FEB. Muestra marcador, comparativa, jugadoras, jugadas y mapa de tiros, con una demostración de datos inventados.">
+<meta name="claude:search" content="Marcador y estadísticas en directo del Casademont Zaragoza femenino, con la ficha del partido ante el Valencia Basket del 29 de diciembre y pasos para móvil. Se instala como un botón de marcadores que se pulsa en la web Baloncesto en Vivo de la FEB. Muestra marcador, comparativa, jugadoras, jugadas y mapa de tiros, con una demostración de datos inventados.">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -21,32 +21,47 @@ header p{max-width:60ch;margin:0 0 22px}
 main{padding:0 16px 48px}
 li{margin:6px 0}a{color:#a30d25}
 summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
-.n{color:#5d4d50;font-size:15px}
+.n{color:#5d4d50;font-size:15px}h3{font-size:20px;margin:22px 0 4px}ol{padding-left:26px}
+.mo{display:none}@media(pointer:coarse){.mo{display:block}.pc{display:none!important}#cp{background:#fff;color:#a30d25}.b{width:100%;justify-content:center;margin-right:0}}
 #demo{border:1px solid #d9cccf;border-radius:10px;overflow:hidden}
 </style>
 </head>
 <body>
 <header><div class="w">
-<h1>Casademont en directo</h1>
-<p>Marcador, jugadoras, jugadas y mapa de tiros del equipo femenino, con los datos oficiales de la FEB y actualización cada 10 segundos.</p>
-<a class="b" id="bm" href="#">Casademont en directo</a>
+<h1>Casademont Zaragoza – Valencia Basket</h1>
+<p><b>Hoy, martes 29 de diciembre, a las 20:00.</b> Jornada 15 de la Liga Femenina Endesa, en el Príncipe Felipe. Lo da Aragón TV. Es la despedida de la capitana, Mariona Ortiz.</p>
+<a class="b pc" id="bm" href="#">Casademont en directo</a>
 <button class="b" id="cp" type="button">Copiar el código</button>
 <a class="b o" href="https://baloncestoenvivo.feb.es/" target="_blank" rel="noopener">Abrir la web de la FEB</a>
 <div id="msg" role="status"></div>
 </div></header>
 <main><div class="w">
-<h2>Ponlo en marcha</h2>
+<section class="mo">
+<h2>Estadísticas en directo en el móvil</h2>
+<p>Se prepara una sola vez. Después basta con abrir el marcador.</p>
+<h3>iPhone (Safari)</h3>
+<ol>
+<li>Pulsa «Copiar el código», arriba.</li>
+<li>Pulsa Compartir y «Añadir marcador». Llámalo <b>Casademont</b> y guárdalo.</li>
+<li>Abre Marcadores, edita «Casademont», borra su dirección y pega el código.</li>
+<li>Entra en la web de la FEB con Safari y abre el marcador «Casademont».</li>
+</ol>
+<h3>Android (Chrome)</h3>
+<ol>
+<li>Pulsa «Copiar el código», arriba.</li>
+<li>En el menú ⋮, pulsa la estrella. Edita ese marcador, llámalo <b>Casademont</b>, borra su URL y pega el código.</li>
+<li>Entra en la web de la FEB, escribe «Casademont» en la barra de direcciones y elige el marcador de la lista.</li>
+</ol>
+<p>Si no encuentra el partido, entra en la página del partido y abre el marcador allí.</p>
+</section>
+<section class="pc">
+<h2>Estadísticas en directo en el ordenador</h2>
 <ol>
 <li><b>Guarda el botón.</b> Arrastra el botón blanco a la barra de marcadores (Ctrl+Mayús+B, o Cmd+Mayús+B en Mac, para mostrarla).</li>
 <li><b>Abre la web de la FEB</b>, Baloncesto en Vivo.</li>
-<li><b>Pulsa el marcador allí.</b> Busca el partido del Casademont y lo abre. Si no lo encuentra, entra en la página del partido y púlsalo otra vez.</li>
+<li><b>Pulsa el marcador allí.</b> Si no encuentra el partido, entra en la página del partido y púlsalo otra vez.</li>
 </ol>
-<details><summary>En el móvil, o si no puedes arrastrarlo</summary>
-<ol>
-<li>Pulsa «Copiar el código».</li>
-<li>Guarda cualquier página en marcadores, edita ese marcador, llámalo «Casademont» y sustituye su dirección por el código copiado.</li>
-<li>En la web de la FEB, abre el marcador. En Chrome para Android, escribe «Casademont» en la barra de direcciones y elige el marcador.</li>
-</ol></details>
+</section>
 <p class="n">Funciona así porque la aplicación lee los datos desde la propia web de la FEB, con tu visita. No es una aplicación oficial de la FEB ni del club.</p>
 <h2>Así se ve</h2>
 <p class="n">Demostración con datos inventados. No es el partido de hoy.</p>
@@ -268,7 +283,7 @@ svg{display:block;width:100%;height:auto}.two{display:grid;grid-template-columns
   bm.onclick = e => { e.preventDefault(); msg.textContent = 'No lo pulses aquí: arrástralo a la barra de marcadores y púlsalo en la web de la FEB.'; };
   document.getElementById('cp').onclick = async () => {
     try { await navigator.clipboard.writeText(code); msg.textContent = 'Código copiado. Pégalo como dirección de un marcador.'; }
-    catch { msg.textContent = 'El navegador no deja copiar. Arrastra el botón blanco a los marcadores.'; }
+    catch { msg.textContent = 'El navegador no ha dejado copiar. Abre esta página en Safari o Chrome y vuelve a intentarlo.'; }
   };
   /* Datos inventados, coherentes entre sí, para la demostración. */
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
