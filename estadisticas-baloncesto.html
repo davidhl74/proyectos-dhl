@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estadísticas de baloncesto</title>
+<meta name="claude:search" content="Estadísticas de partidos de baloncesto de Liga Femenina y ACB, pensada para el móvil. Consulta API-Sports con la clave de quien la usa: partidos de ayer, hoy y mañana, en directo, y temporadas anteriores. Cuenta las consultas gastadas y muestra marcador, comparativa y datos de cada jugadora, con fuentes y avisos si faltan datos. Box score.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#1b1214;font:17px/1.5 system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.w{max-width:720px;margin:auto;padding:0 16px}
+header{background:#c8102e;color:#fff;padding:22px 0 24px}
+h1{font-size:32px;line-height:1.05;margin:0 0 16px}
+h2{font-size:22px;line-height:1.2;margin:28px 0 8px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-weight:600;font-size:15px}.full{grid-column:1/-1}@media(max-width:480px){form label{grid-column:1/-1}}
+input,select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:0;border-radius:8px;background:#fff;color:#1b1214;font:16px system-ui,sans-serif}
+button{font:700 17px system-ui,sans-serif;min-height:48px;border:0;border-radius:8px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+#go{background:#1b1214;color:#fff}
+:focus-visible{outline:3px solid #1b1214;outline-offset:2px}header :focus-visible{outline-color:#fff}
+#use{position:sticky;top:0;z-index:3;background:#1b1214;color:#fff;padding:8px 0;font-size:15px}#use .w{display:flex;gap:12px;align-items:center}.m{flex:1;height:8px;background:#5d4d50;border-radius:4px;overflow:hidden}.m i{display:block;height:100%;background:#fff}
+html{scroll-padding-top:72px}#uq{font-size:14px;color:#eadfe1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#use #uq{display:block}#uq:empty{display:none!important}.li b{text-align:right}
+#cfg{border-bottom:1px solid #d9cccf}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}#kf{display:block;padding-bottom:16px}#kf input{border:1px solid #76666a;margin:4px 0 10px}#kf button,.up button{background:#1b1214;color:#fff;margin:0 6px 8px 0}#kf #kd{background:#eadfe1;color:#1b1214}[hidden]{display:none!important}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;color:inherit;border-radius:0;border-bottom:1px solid #eadfe1;padding:10px 0;font-weight:400}.li span:nth-child(even){text-align:right}.li b{font-variant-numeric:tabular-nums}
+.up{text-align:center;margin:14px 0}.up label{display:flex;gap:10px;justify-content:center;align-items:center;min-height:44px}.up input{width:22px;min-height:22px;margin:0}
+#st{padding:14px 0 0}#st:empty{display:none}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;text-align:center;margin:24px 0 8px;align-items:end}
+.sc b{font-size:18px;line-height:1.2}.sc strong{font-size:72px;line-height:1;font-variant-numeric:tabular-nums}.sc .lo{color:#76666a}
+.sub{text-align:center;color:#5d4d50;font-size:15px;margin:0}
+.warn{background:#fbe6a6;padding:12px 14px;border-radius:8px;margin:14px 0;font-size:16px}
+.tabs{top:60px!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #d9cccf;margin-top:18px;position:sticky;top:0;background:#fff;z-index:1}
+.tabs button{background:none;border-radius:0;border-bottom:4px solid transparent;padding:0 4px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs [aria-pressed=true]{border-color:#c8102e;color:#a30d25}
+.c{display:grid;grid-template-columns:72px 1fr 72px;gap:3px 8px;text-align:center;margin:12px 0;font-variant-numeric:tabular-nums}
+.c b{font-size:18px}.t{grid-column:1/-1;display:flex;gap:3px;height:9px}.t i{background:#c8102e}.t i+i{background:#3f3538}
+.g{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,40px);gap:4px;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
+.g>:first-child{text-align:left}.hd{font-size:14px;color:#5d4d50;padding:8px 0;border-bottom:1px solid #d9cccf}
+.p{border-bottom:1px solid #eadfe1}.p summary{list-style:none;min-height:52px;padding:8px 0;cursor:pointer}.p summary::-webkit-details-marker{display:none}
+.p summary b{font-size:19px}.p small{color:#5d4d50;font-size:14px;display:block}
+.p .sh{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;color:#5d4d50}.p summary .sh b{font-size:16px;color:#1b1214}
+dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;margin:0;padding:6px 0 16px}dl div{display:flex;flex-direction:column-reverse}dt{font-size:13px;color:#5d4d50}dd{margin:0;font-weight:700}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid #eadfe1}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:#5d4d50}
+.sv{display:flex;border-bottom:1px solid #eadfe1}.sv button{background:none;color:inherit;font-weight:400}.sv button:first-child{flex:1;text-align:left;padding:10px 0}.sv button+button{color:#a30d25}
+a{color:#a30d25;overflow-wrap:anywhere}.n{color:#5d4d50;font-size:15px}footer{padding:12px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Estadísticas de baloncesto</h1>
+<form id="f">
+<label>Competición<select id="comp"><option value="94">Liga Femenina Endesa</option><option value="117">Liga Endesa ACB</option><option value="165">Copa de la Reina</option><option value="119">Copa del Rey</option></select></label>
+<label>Cuándo<select id="when"><option value="0">Hoy</option><option value="-1">Ayer</option><option value="1">Mañana</option><option value="2024">Temporada 2024-25</option><option value="2023">Temporada 2023-24</option><option value="2022">Temporada 2022-23</option></select></label>
+<label class="full">Equipo<input id="team" maxlength="60" autocomplete="off" placeholder="Todos" value="Zaragoza"></label>
+<button class="full" id="go">Buscar partidos</button>
+</form>
+</div></header>
+<div id="use"><div class="w"><b id="un"></b><div class="m"><i id="um"></i></div></div><div class="w" id="uq"></div></div>
+<main class="w">
+<details id="cfg"><summary>Conectar con API-Sports</summary>
+<p id="cm"></p>
+<form id="kf"><label for="key">Tu clave (API key)</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"><button id="ks">Guardar en este dispositivo</button> <button type="button" id="kd">Borrar la clave</button></form>
+</details>
+<div id="st" role="status"></div>
+<section id="ls"></section>
+<section id="out"></section>
+<h2>Partidos disponibles</h2>
+<div id="sv"></div>
+</main>
+<footer class="w"><details><summary>Consultas de hoy</summary><ol id="ul"></ol></details><p class="n">Esta página no usa Claude. Los datos vienen de API-Sports, con 100 consultas gratis al día que se renuevan a las 00:00 UTC. El contador solo cuenta las de este dispositivo. No es una página oficial de la FEB, la ACB ni los clubes.</p></footer>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+/* Partido real. Fuente: hoja de la FEB (partido 2479588), leída a través de un buscador. null = no consta. */
+const K = ['no', 'name', 'start', 'min', 'pts', 't2', 't3', 'tl', 'reb', 'ast', 'rec', 'per', 'tap', 'fal', 'val', 'pm'];
+const P = r => Object.fromEntries(K.map((k, i) => [k, r[i] ?? null]));
+const REAL = {id: 'feb-2479588', comp: 'Liga Femenina Endesa', date: '1 de febrero de 2026', round: 'Jornada 19', sources: ['https://www.feb.es/competiciones/partido/2479588'],
+ home: {name: 'Casademont Zaragoza', score: 67, quarters: [14, 20, 11, 22], totals: {t2: '20/34', t3: '3/23', tl: '18/24', reb: 33, ast: 16, fal: 20, val: 70}, players: [
+ [0, 'Carla Leite', 1, '30:04', 21, '6/6', '1/5', '6/7', 3, 4, 0, 7, 0, 4, 18, 12], [3, 'Ornella Bankole', 0, '17:12', 4, '1/1', '0/3', '2/2', 1, 1, 0, 1, 0, 2, 3, -12], [4, 'Mariona Ortiz', 1, '25:15', 2, '1/4', '0/2', '0/0', 6, 2, 2, 0, 0, 3, 4, 4], [5, 'Merritt Hempe', 1, '21:30', 4, '2/5', '0/3', '0/0', 1, 1, 2, 0, 0, 2, 1, -8], [7, 'Nadia Fingall', 1, '24:09', 10, '3/7', '1/3', '1/1', 7, 1, 1, 2, 1, 2, 11, 5], [8, 'Veronika Voracková', 1, '19:10', 2, '1/1', '0/3', '0/2', 2, 3, 0, 2, 0, 0, 2, 9], [10, 'Laia Flores', 0, '14:45', 5, '0/0', '1/2', '2/2', 0, 2, 3, 2, 0, 2, 6, -9], [13, 'Helena Pueyo', 0, '12:04', 2, '0/1', '0/0', '2/2', 0, 2, 1, 1, 0, 1, 5, -17], [20, 'Nerea Hermosa', 0, '08:05', 6, '3/3', '0/0', '0/0', 1, 0, 0, 2, 0, 1, 5, 2], [31, 'Aminata Gueye', 0, '15:50', 9, '3/5', '0/0', '3/6', 10, 0, 0, 2, 0, 1, 15, -1], [33, 'Stephanie Mawuli', 0, '11:56', 2, '0/1', '0/2', '2/2', 2, 0, 0, 0, 0, 2, 0, -10]].map(P)},
+ away: {name: 'Valencia Basket', score: 72, quarters: [], totals: {t2: '18/33', t3: '7/26', tl: '15/22', reb: 32, ast: 11, fal: 25, val: 65}, players: [
+ [11, 'Awa Fam', 1, '27:56', 10, '3/5', '1/3', '1/4', 4, 0, 0, 1, 0, 5, 5, -1], [12, 'Nia Coffey', 1, '31:47', 11, '2/3', '2/6', '1/3', 4, 1, 4, 1, 1, 2, 14, 10], [13, 'Leonie Fiebich', 1, '27:49', 12, '1/5', '2/7', '4/5', 3, 0, 1, 0, 0, 3, 5, -11], [14, 'Raquel Carrera', null, '20:53', 7, '1/2', '1/2', '2/2', 8, 1, 2, 2, 0, 1, 15, 8], [25, 'Marija Lekovic', null, '03:17', 1, '0/0', '0/0', '1/2', 0, 0, 0, 1, 0, 1, 0, -1], [1, 'Yvonne Anderson', null, '19:24', 9, '4/5', '0/1', '1/1', 1, 4, 0, 3, 0, 2, 7, 13], [6, 'Elena Buenavida', null, '21:50', 8, '2/4', '0/2', '4/4', 3, 0, 3, 3, 0, 4, 5, -8], [10, 'Leticia Romero', null, '22:59', 7, '2/5', '1/4', '0/0', 6, 4, 1, 2, 0, 2, 9, -5], [40, 'Kayla Alexander', null, '08:57', 7, '3/4', '0/0', '1/1', 2, 0, 0, 3, 0, 4, 3, 6],
+ /* Tiros y asistencia de Ouviña: diferencia entre el total del equipo y el resto. */
+ [5, 'Cristina Ouviña', null, '15:08', 0, '0/0', '0/1', '0/0', null, 1, 1, 0, 0, 1, null, null]].map(P)}};
+
+/* Fuente: API-Sports, partido 505493. No da robos, pérdidas, tapones, faltas, valoración ni +/-. */
+const AYER = {id: 'as-505493', comp: 'Liga Femenina Endesa', date: '29 de diciembre de 2026', round: 'Jornada 15', sources: ['https://api-sports.io/sports/basketball'], note: 'La fuente de este partido no da robos, pérdidas, tapones, faltas ni valoración.',
+ home: {name: "Casademont Zaragoza", score: 61, quarters: [17, 12, 14, 18], totals: {"t2": "11/30", "t3": "8/34", "tl": "15/23", "reb": 35, "ast": 14}, players: [[null, "Nadia Fingall", 1, "14:47", 5, "1/3", "1/1", "0/0", 4, 1], [null, "Merritt Hempe", 1, "22:19", 15, "2/6", "2/3", "5/8", 5, 1], [null, "Helena Oma", 1, "12:03", 0, "0/0", "0/3", "0/0", 2, 1], [null, "Mariona Ortiz", 1, "22:44", 5, "1/3", "1/5", "0/2", 4, 6], [null, "A. Sheppard", 1, "23:20", 5, "2/4", "0/4", "1/2", 2, 1], [null, "Ornella Bankole", 0, "26:05", 13, "2/3", "1/5", "6/6", 1, 0], [null, "C. Brito Hernandez", 0, "15:55", 3, "0/2", "1/6", "0/0", 5, 0], [null, "Laia Flores", 0, "17:16", 9, "1/3", "2/3", "1/2", 2, 2], [null, "Y. Garzon", 0, "10:47", 0, "0/1", "0/1", "0/0", 2, 0], [null, "Aminata Gueye", 0, "11:05", 4, "1/2", "0/0", "2/3", 4, 1], [null, "B. Hartley", 0, "10:47", 0, "0/1", "0/3", "0/0", 3, 1], [null, "Nerea Hermosa", 0, "12:52", 2, "1/2", "0/0", "0/0", 1, 0]].map(P)},
+ away: {name: "Valencia Basket", score: 90, quarters: [34, 28, 13, 15], totals: {"t2": "22/40", "t3": "11/28", "tl": "13/22", "reb": 38, "ast": 20}, players: [[null, "Elena Buenavida", 1, "20:14", 6, "3/6", "0/1", "0/0", 2, 3], [null, "Raquel Carrera", 1, "22:30", 12, "3/3", "1/1", "3/6", 8, 1], [null, "Alexis Peterson", 1, "20:08", 0, "0/5", "0/1", "0/0", 0, 6], [null, "Helena Pueyo", 1, "21:46", 11, "1/4", "2/4", "3/4", 3, 0], [null, "V. Kiss", 1, "18:50", 8, "2/3", "1/2", "1/3", 7, 3], [null, "M. Araujo", 0, "17:50", 15, "3/4", "3/7", "0/0", 5, 2], [null, "Kamila Borkowska", 0, "15:38", 10, "5/5", "0/1", "0/2", 7, 1], [null, "Kendra Chery", 0, "10:08", 1, "0/1", "0/2", "1/2", 0, 0], [null, "A. Collier", 0, "13:51", 9, "2/4", "1/3", "2/2", 1, 2], [null, "Alicia Florez", 0, "22:13", 12, "2/3", "2/2", "2/2", 0, 2], [null, "M. Suarez Rodriguez", 0, "16:52", 6, "1/2", "1/4", "1/1", 5, 0]].map(P)}};
+const BUNDLED = [AYER, REAL];
+
+/* ---- comprobación de los datos ---- */
+const made = s => s ? +s.split('/')[0] : null, tried = s => s ? +s.split('/')[1] : null;
+const secs = s => { const m = String(s ?? '').match(/^(\d+):(\d\d)/); return m ? m[1] * 60 + +m[2] : null; };
+const arr = v => Array.isArray(v) ? v : [];
+const sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
+function check(t, live) {
+  if (live) return [];
+  const w = [], L = t.players;
+  if (!L.length) return ['No se han encontrado los datos individuales de ' + t.name + '.'];
+  const s = sum(L, p => p.pts);
+  if (t.score !== null && s !== t.score) w.push(`${t.name}: los puntos listados suman ${s}, no ${t.score}. ${s < t.score ? 'Faltan datos.' : 'Hay algún error.'}`);
+  const m = sum(L, p => secs(p.min));
+  if (m && m < 11700 && s === t.score) w.push(`${t.name}: los minutos no llegan a 200, así que falta alguien que no anotó.`);
+  const bad = L.filter(p => p.pts !== null && p.t2 && p.t3 && p.tl && made(p.t2) * 2 + made(p.t3) * 3 + made(p.tl) !== p.pts);
+  if (bad.length) w.push('Los tiros no cuadran con los puntos de: ' + bad.map(p => p.name).join(', ') + '.');
+  return w;
+}
+
+/* ---- pantalla ---- */
+let cur = null, tab = 'r';
+const val = v => v === null || v === undefined ? '–' : esc(v);
+const LIVE = ['Q1', 'Q2', 'Q3', 'Q4', 'OT', 'BT', 'HT'], DONE = ['FT', 'AOT'];
+const isLive = g => LIVE.includes(g.status);
+const clock = g => ({HT: 'Descanso', BT: 'Entre cuartos', OT: 'Prórroga'}[g.status] || String(g.status).replace('Q', 'Cuarto ')) + (g.timer && /^Q|OT/.test(g.status) ? ', minuto ' + g.timer : '');
+const word = g => /ACB|Rey/.test(g.comp) ? 'Jugador' : 'Jugadora';
+const link = u => { try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:' ? `<a href="${esc(x.href)}" target="_blank" rel="noopener noreferrer">${esc(x.hostname + x.pathname)}</a>` : ''; } catch { return ''; } };
+function summary(g) {
+  const H = g.home, A = g.away, pct = s => tried(s) ? made(s) / tried(s) : 0;
+  const rows = [['Tiros de 2', 't2', pct], ['Triples', 't3', pct], ['Tiros libres', 'tl', pct], ['Rebotes', 'reb'], ['Asistencias', 'ast'], ['Robos', 'rec'], ['Pérdidas', 'per'], ['Tapones', 'tap'], ['Faltas', 'fal'], ['Valoración', 'val']]
+    .filter(([, k]) => H.totals[k] !== null && A.totals[k] !== null && H.totals[k] !== undefined && A.totals[k] !== undefined)
+    .map(([l, k, f]) => { const a = Math.max(0, f ? f(H.totals[k]) : H.totals[k]), b = Math.max(0, f ? f(A.totals[k]) : A.totals[k]), w = a + b ? a / (a + b) * 100 : 50; return `<div class="c"><b>${val(H.totals[k])}</b><span>${l}</span><b>${val(A.totals[k])}</b><div class="t"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div></div>`; }).join('');
+  const all = [H, A].flatMap(t => t.players.map(p => ({...p, team: t.name})));
+  const best = [['Puntos', 'pts'], ['Rebotes', 'reb'], ['Asistencias', 'ast'], ['Valoración', 'val']].map(([l, k]) => { const m = Math.max(...all.map(p => p[k] ?? -99)); const w = all.filter(p => p[k] === m); return m > 0 ? `<tr><td>${l}</td><td>${w.map(p => esc(p.name)).join(', ')}</td><td><b>${m}</b></td></tr>` : ''; }).join('');
+  const n = Math.max(H.quarters.length, A.quarters.length);
+  return (best ? `<h2>Mejores del partido</h2><table>${best}</table>` : '') + (n ? `<h2>Por cuartos</h2><table><tr><th>Equipo</th>${Array.from({length: n}, (_, i) => `<th>${i < 4 ? 'C' + (i + 1) : 'P' + (i - 3)}</th>`).join('')}</tr>${[H, A].map(t => `<tr><td>${esc(t.name)}</td>${Array.from({length: n}, (_, i) => `<td>${val(t.quarters[i])}</td>`).join('')}</tr>`).join('')}</table>` : '')
+    + (rows ? `<h2>Comparativa</h2><p class="n">Tiros: anotados/intentados. La barra compara el acierto.</p>${rows}` : '<p>No constan los totales de los dos equipos.</p>');
+}
+function squad(t, g) {
+  if (!t.players.length) return '<p>No constan los datos individuales.</p>';
+  const D = [['Minutos', 'min'], ['Pérdidas', 'per'], ['Tapones', 'tap'], ['Faltas', 'fal'], ['+/-', 'pm']];
+  return `<p class="n">T2, T3 y TL: tiros de dos, triples y tiros libres, anotados/intentados. Pulsa un nombre para ver minutos, pérdidas, tapones, faltas y +/-.</p><div class="g hd"><span>${word(g)}</span><span>Pts</span><span>Reb</span><span>Ast</span><span>Val</span></div>` + t.players.slice().sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1)).map(p => `<details class="p"><summary class="g"><span>${esc(p.name)}<small>${[p.no !== null ? 'n.º ' + p.no : '', p.start ? 'titular' : ''].filter(Boolean).join(' · ')}</small></span><b>${val(p.pts)}</b><span>${val(p.reb)}</span><span>${val(p.ast)}</span><span>${val(p.val)}</span><span class="sh">${[['T2', 't2'], ['T3', 't3'], ['TL', 'tl'], ['Robos', 'rec']].map(([l, k]) => `<span>${l} <b>${val(p[k])}</b></span>`).join('')}</span></summary><dl>${D.map(([l, k]) => `<div><dt>${l}</dt><dd>${val(k === 'pm' && p.pm > 0 ? '+' + p.pm : p[k])}</dd></div>`).join('')}</dl></details>`).join('');
+}
+function draw() {
+  const g = cur; if (!g) return;
+  const H = g.home, A = g.away, live = isLive(g), w = [H, A].flatMap(t => check(t, live)), lo = (a, b) => a !== null && b !== null && a < b ? 'lo' : '';
+  const s = t => { const x = t.name.split(/\s+/); return esc(x[0].length < 4 && x[1] ? x[0] + ' ' + x[1] : x[0]); };
+  $('out').innerHTML = `<div class="sc"><b>${esc(H.name)}</b><b>${esc(A.name)}</b><strong class="${lo(H.score, A.score)}">${val(H.score)}</strong><strong class="${lo(A.score, H.score)}">${val(A.score)}</strong></div><p class="sub">${[g.comp, g.round, g.date].filter(Boolean).map(esc).join(' · ')}</p>`
+    + (w.length ? `<div class="warn"><b>Revisa estos datos</b><br>${w.map(esc).join('<br>')}</div>` : live ? '' : '<p class="sub">Los puntos individuales cuadran con el marcador.</p>')
+    + (live ? `<div class="up"><p class="sub"><b>En directo · ${esc(clock(g))}</b><br>Los datos individuales pueden ir uno o dos minutos por detrás.</p><button type="button" id="re">Actualizar (2 consultas)</button><label><input type="checkbox" id="au"${auto ? ' checked' : ''}>Actualizar solo cada 4 minutos</label></div>` : '')
+    + (g.note ? `<p class="sub">${esc(g.note)}</p>` : '')
+    + `<div class="tabs">${[['r', 'Resumen'], ['h', s(H)], ['a', s(A)]].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>`
+    + (tab === 'r' ? summary(g) : squad(tab === 'h' ? H : A, g))
+    + `<p class="n">Fuente: ${g.sources.map(link).filter(Boolean).join(' · ') || 'no consta'}</p>`;
+}
+const KEY = 'eb-partidos', FORM = 'eb-form';
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let saved = arr(read(KEY, []));
+function listSaved() {
+  $('sv').innerHTML = [...saved, ...BUNDLED].map(g => `<div class="sv"><button type="button" data-g="${esc(g.id)}"><b>${esc(g.home.name)} ${val(g.home.score)}-${val(g.away.score)} ${esc(g.away.name)}</b><br><span class="n">${[g.comp, g.date].filter(Boolean).map(esc).join(' · ')}</span></button>${BUNDLED.includes(g) ? '' : `<button type="button" data-d="${esc(g.id)}" aria-label="Quitar ${esc(g.home.name)} contra ${esc(g.away.name)}">Quitar</button>`}</div>`).join('');
+}
+const say = m => { $('st').textContent = m; };
+
+/* ---- consultas a API-Sports ---- */
+const API = 'https://v1.basketball.api-sports.io', MAX = 100, KEYS = 'eb-clave', USE = 'eb-consultas', SEAS = 'eb-temporada-';
+const COMP = {94: 'Liga Femenina Endesa', 117: 'Liga Endesa ACB', 165: 'Copa de la Reina', 119: 'Copa del Rey'};
+const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const inClaude = !!window.claude || /claude/.test(location.hostname);
+let key = read(KEYS, ''), auto = false, timer = 0, busy = false, list = [], days = {};
+if (typeof key !== 'string') key = '';
+const today = () => new Date().toISOString().slice(0, 10);   /* API-Sports renueva el cupo a las 00:00 UTC */
+function usage() { const u = read(USE, null); return u && u.day === today() && Number.isInteger(u.n) ? {day: u.day, n: u.n, log: arr(u.log)} : {day: today(), n: 0, log: []}; }
+function showUse() {
+  const u = usage();
+  $('un').textContent = `Consultas hoy: ${u.n} de ${MAX}`; $('um').style.width = Math.min(100, u.n) + '%';
+  $('uq').textContent = u.log.length ? 'Última: ' + u.log.at(-1) : '';
+  $('ul').innerHTML = u.log.map(l => `<li>${esc(l)}</li>`).join('') || '<li>Ninguna todavía</li>';
+}
+function count(what) {
+  const u = usage(); u.n++; u.log.push(new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}) + ' · ' + what);
+  write(USE, u); showUse(); say(`Consulta ${u.n} de ${MAX}: ${what}.`);
+}
+const oops = m => Object.assign(new Error(m), {mine: true});
+async function query(path, what) {
+  if (inClaude) throw oops('Dentro de Claude no se pueden hacer consultas. Usa la página publicada en tu GitHub. Aquí puedes ver los partidos disponibles.');
+  if (!key) { $('cfg').open = true; throw oops('Primero guarda tu clave de API-Sports, aquí arriba.'); }
+  if (usage().n >= MAX) throw oops('Has gastado las 100 consultas de hoy. Los partidos disponibles se siguen viendo.');
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+  let res;
+  try { res = await fetch(API + path, {headers: {'x-apisports-key': key}, signal: ac.signal}); }
+  catch { if (ac.signal.aborted) count(what + ' (sin respuesta)'); throw oops('No hay respuesta de API-Sports. Comprueba tu conexión.'); }
+  finally { clearTimeout(t); }
+  count(what);
+  const d = await res.json().catch(() => null), e = d?.errors, k = e && !Array.isArray(e) ? Object.keys(e)[0] : '';
+  if (k) throw oops({plan: 'El plan gratuito no incluye esa fecha o temporada.', token: 'API-Sports no acepta la clave. Revísala.', requests: 'API-Sports dice que ya no quedan consultas hoy.', rateLimit: 'Demasiadas consultas seguidas. Espera un minuto.'}[k] || 'API-Sports ha devuelto un error.');
+  if (!res.ok || !d) throw oops('API-Sports ha respondido con el error ' + res.status + '.');
+  return arr(d.response);
+}
+const num = v => Number.isFinite(v) ? v : null;
+const pair = x => num(x?.total) !== null && num(x?.attempts) !== null ? x.total + '/' + x.attempts : null;
+const club = n => { const x = String(n ?? '').replace(/ W$/, ''); return /^(basket )?zaragoza$/i.test(x) ? 'Casademont Zaragoza' : x; };
+function game(g) {
+  const side = k => ({id: g.teams?.[k]?.id, name: club(g.teams?.[k]?.name), score: num(g.scores?.[k]?.total), quarters: ['quarter_1', 'quarter_2', 'quarter_3', 'quarter_4', 'over_time'].map(q => num(g.scores?.[k]?.[q])).filter((q, i) => i < 4 || q !== null), totals: {}, players: []});
+  return {id: 'as-' + g.id, api: g.id, lg: g.league?.id, comp: COMP[g.league?.id] || String(g.league?.name ?? ''), ts: (g.timestamp || 0) * 1000, date: new Date((g.timestamp || 0) * 1000).toLocaleDateString('es-ES', {dateStyle: 'long', timeZone: 'Europe/Madrid'}), round: g.week ? 'Jornada ' + g.week : '', status: g.status?.short, timer: g.status?.timer, seen: Date.now(), sources: ['https://api-sports.io/sports/basketball'], note: 'La fuente no da robos, pérdidas, tapones, faltas ni valoración.', home: side('home'), away: side('away')};
+}
+function fill(g, rows) {
+  [g.home, g.away].forEach(t => {
+    t.players = rows.filter(p => p.team?.id === t.id).map(p => P([null, String(p.player?.name ?? 'Sin nombre'), p.type === 'starters' ? 1 : 0, typeof p.minutes === 'string' ? p.minutes : null, num(p.points), pair(p.field_goals), pair(p.threepoint_goals), pair(p.freethrows_goals), num(p.rebounds?.total), num(p.assists)]));
+    if (!t.players.length) return;
+    const add = k => sum(t.players, p => made(p[k])) + '/' + sum(t.players, p => tried(p[k]));
+    t.totals = {t2: add('t2'), t3: add('t3'), tl: add('tl'), reb: sum(t.players, p => p.reb), ast: sum(t.players, p => p.ast)};
+  });
+}
+async function openGame(g) {
+  const old = [...saved, ...BUNDLED].find(x => x.id === g.id);
+  if (old) { setCur(old); say('Partido ya guardado: no gasta consultas.'); return; }
+  if (!LIVE.includes(g.status) && !DONE.includes(g.status)) { say('Ese partido no ha empezado o no se ha jugado.'); return; }
+  if (isLive(g) && Date.now() - g.seen > 60000) g = await fresh(g);
+  await stats(g); setCur(g);
+}
+async function fresh(g) { const r = await query('/games?id=' + g.api, 'marcador de ' + g.home.name + ' – ' + g.away.name); if (!r[0]) throw oops('API-Sports no devuelve ese partido.'); return game(r[0]); }
+async function stats(g) {
+  fill(g, await query('/games/statistics/players?id=' + g.api, 'datos individuales de ' + g.home.name + ' – ' + g.away.name));
+  /* Solo se guarda lo terminado y completo; así volver a verlo no gasta nada. */
+  if (DONE.includes(g.status) && g.home.players.length && g.away.players.length && ![g.home, g.away].some(t => check(t).length)) { saved = [g, ...saved.filter(x => x.id !== g.id)].slice(0, 60); write(KEY, saved); listSaved(); }
+}
+function setCur(g, keep) { cur = g; if (!keep) { tab = 'r'; auto = false; clearTimeout(timer); } draw(); if (!keep) $('out').scrollIntoView(); }
+async function refresh() {
+  const g = cur; if (!g || !isLive(g)) return;
+  const n = await fresh(g); n.home.players = g.home.players; n.away.players = g.away.players; n.home.totals = g.home.totals; n.away.totals = g.away.totals;
+  if (cur === g) setCur(n, true);
+  await stats(n); if (cur === n) setCur(n, true);
+}
+function plan() {
+  clearTimeout(timer);
+  if (!auto || !cur || !isLive(cur)) return;
+  if (usage().n > MAX - 10) { auto = false; draw(); say('Quedan pocas consultas: paro la actualización automática.'); return; }
+  timer = setTimeout(() => { if (document.hidden || busy) { plan(); return; } run(refresh); }, 240000);
+}
+async function run(f) {
+  if (busy) return; busy = true; $('go').disabled = true;
+  try { await f(); } catch (e) { say(e?.mine ? e.message : 'Algo ha fallado al leer los datos.'); }
+  finally { busy = false; $('go').disabled = false; plan(); }
+}
+const state = g => isLive(g) ? clock(g) : DONE.includes(g.status) ? 'Final' : g.status === 'NS' ? new Date(g.ts).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid'}) : 'No disputado';
+function showList() {
+  const lg = +$('comp').value, t = norm($('team').value), all = list.filter(g => g.lg === lg);
+  const hit = all.filter(g => norm(g.home.name + ' ' + g.away.name).includes(t)), L = (hit.length ? hit : all).slice().sort((a, b) => $('when').value > 1 ? b.ts - a.ts : a.ts - b.ts);
+  $('ls').innerHTML = `<h2>Partidos</h2>` + (!all.length ? '<p>No hay partidos de esta competición en esas fechas.</p>' : (hit.length ? '' : '<p>Ese equipo no juega. Estos son los demás.</p>') + L.map(g => `<button type="button" class="li" data-l="${esc(g.id)}"><span>${esc(g.home.name)}</span><b>${val(g.home.score)}</b><span>${esc(g.away.name)}</span><b>${val(g.away.score)}</b><span class="n">${esc(g.date)}</span><span class="n">${esc(state(g))}</span></button>`).join(''));
+}
+async function find() {
+  const w = +$('when').value, lg = +$('comp').value;
+  if (w > 1) {
+    const s = lg === 94 || lg === 117 ? `${w}-${w + 1}` : w + 1, k = SEAS + lg + '-' + s;
+    let L = arr(read(k, null));
+    if (!L.length) { L = (await query(`/games?league=${lg}&season=${s}`, `temporada ${w}-${w + 1}, ${COMP[lg]}`)).map(game); write(k, L); } else say('Temporada ya guardada: no gasta consultas.');
+    list = L;
+  } else {
+    const d = new Date(Date.now() + w * 864e5).toLocaleDateString('en-CA', {timeZone: 'Europe/Madrid'}), c = days[d];
+    if (!c || (w === 0 && Date.now() - c.at > 120000)) days[d] = {at: Date.now(), L: (await query(`/games?date=${d}&timezone=Europe/Madrid`, 'partidos de ' + ['ayer', 'hoy', 'mañana'][w + 1])).filter(g => COMP[g.league?.id]).map(game)};
+    else say('Lista reciente: no gasta consultas.');
+    list = days[d].L;
+  }
+  showList(); $('ls').scrollIntoView();
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); run(find); });
+$('kf').addEventListener('submit', e => { e.preventDefault(); const v = $('key').value.trim(); if (!v) return; key = v; write(KEYS, v); $('key').value = ''; conf(); $('cfg').open = false; say('Clave guardada solo en este dispositivo.'); });
+$('kd').addEventListener('click', () => { key = ''; try { localStorage.removeItem(KEYS); } catch {} conf(); say('Clave borrada.'); });
+function conf() {
+  $('kf').hidden = inClaude; $('kd').hidden = !key;
+  $('cm').textContent = inClaude ? 'Dentro de Claude no se pueden hacer consultas. Usa la página publicada en tu GitHub.' : key ? 'Hay una clave guardada. Solo está en este dispositivo.' : 'Pega aquí tu clave una vez. Se guarda solo en este dispositivo y solo se envía a API-Sports.';
+  $('cfg').firstElementChild.textContent = key ? 'Conectado con API-Sports' : 'Conectar con API-Sports';
+  if (!key && !inClaude) $('cfg').open = true;
+}
+document.addEventListener('change', e => { if (e.target.id === 'au') { auto = e.target.checked; plan(); say(auto ? 'Se actualizará cada 4 minutos: unas 30 consultas por hora.' : 'Actualización automática parada.'); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) showUse(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 're') run(refresh);
+  else if (b.dataset.l) { const g = list.find(x => x.id === b.dataset.l); if (g) run(() => openGame(g)); }
+  else if (b.dataset.t) { tab = b.dataset.t; draw(); }
+  else if (b.dataset.g) { $('st').textContent = ''; setCur([...saved, ...BUNDLED].find(g => g.id === b.dataset.g)); }
+  else if (b.dataset.d) { saved = saved.filter(g => g.id !== b.dataset.d); write(KEY, saved); listSaved(); }
+});
+$('f').addEventListener('input', event => { write(FORM, Object.fromEntries(['comp', 'team', 'when'].map(i => [i, $(i).value]))); if (list.length) { if (event.target.id === 'when') { list = []; $('ls').innerHTML = ''; } else if (+$('when').value > 1 && event.target.id === 'comp') { list = []; $('ls').innerHTML = ''; } else showList(); } });
+const old = read(FORM, {}); ['comp', 'team', 'when'].forEach(i => { if (typeof old[i] === 'string') $(i).value = old[i]; });
+['comp', 'when'].forEach(i => { if (!$(i).value) $(i).selectedIndex = 0; });
+conf(); showUse(); listSaved(); cur = AYER; draw();
+}
+</script>
+</body>
+</html>
