@@ -33,7 +33,8 @@ button{font:700 17px system-ui,sans-serif;min-height:48px;border:0;border-radius
 .g>:first-child{text-align:left}.hd{font-size:14px;color:#5d4d50;padding:8px 0;border-bottom:1px solid #d9cccf}
 .p{border-bottom:1px solid #eadfe1}.p summary{list-style:none;min-height:52px;padding:8px 0;cursor:pointer}.p summary::-webkit-details-marker{display:none}
 .p summary b{font-size:19px}.p small{color:#5d4d50;font-size:14px;display:block}
-dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:0;padding:6px 0 16px}dl div{display:flex;flex-direction:column-reverse}dt{font-size:13px;color:#5d4d50}dd{margin:0;font-weight:700}
+.p .sh{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;color:#5d4d50}.p summary .sh b{font-size:16px;color:#1b1214}
+dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;margin:0;padding:6px 0 16px}dl div{display:flex;flex-direction:column-reverse}dt{font-size:13px;color:#5d4d50}dd{margin:0;font-weight:700}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid #eadfe1}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:#5d4d50}
 .sv{display:flex;border-bottom:1px solid #eadfe1}.sv button{background:none;color:inherit;font-weight:400}.sv button:first-child{flex:1;text-align:left;padding:10px 0}.sv button+button{color:#a30d25}
 a{color:#a30d25;overflow-wrap:anywhere}.n{color:#5d4d50;font-size:15px}footer{padding:12px 0 40px}
@@ -70,7 +71,9 @@ const REAL = {id: 'feb-2479588', comp: 'Liga Femenina Endesa', date: '1 de febre
  home: {name: 'Casademont Zaragoza', score: 67, quarters: [14, 20, 11, 22], totals: {t2: '20/34', t3: '3/23', tl: '18/24', reb: 33, ast: 16, fal: 20, val: 70}, players: [
  [0, 'Carla Leite', 1, '30:04', 21, '6/6', '1/5', '6/7', 3, 4, 0, 7, 0, 4, 18, 12], [3, 'Ornella Bankole', 0, '17:12', 4, '1/1', '0/3', '2/2', 1, 1, 0, 1, 0, 2, 3, -12], [4, 'Mariona Ortiz', 1, '25:15', 2, '1/4', '0/2', '0/0', 6, 2, 2, 0, 0, 3, 4, 4], [5, 'Merritt Hempe', 1, '21:30', 4, '2/5', '0/3', '0/0', 1, 1, 2, 0, 0, 2, 1, -8], [7, 'Nadia Fingall', 1, '24:09', 10, '3/7', '1/3', '1/1', 7, 1, 1, 2, 1, 2, 11, 5], [8, 'Veronika Voracková', 1, '19:10', 2, '1/1', '0/3', '0/2', 2, 3, 0, 2, 0, 0, 2, 9], [10, 'Laia Flores', 0, '14:45', 5, '0/0', '1/2', '2/2', 0, 2, 3, 2, 0, 2, 6, -9], [13, 'Helena Pueyo', 0, '12:04', 2, '0/1', '0/0', '2/2', 0, 2, 1, 1, 0, 1, 5, -17], [20, 'Nerea Hermosa', 0, '08:05', 6, '3/3', '0/0', '0/0', 1, 0, 0, 2, 0, 1, 5, 2], [31, 'Aminata Gueye', 0, '15:50', 9, '3/5', '0/0', '3/6', 10, 0, 0, 2, 0, 1, 15, -1], [33, 'Stephanie Mawuli', 0, '11:56', 2, '0/1', '0/2', '2/2', 2, 0, 0, 0, 0, 2, 0, -10]].map(P)},
  away: {name: 'Valencia Basket', score: 72, quarters: [], totals: {t2: '18/33', t3: '7/26', tl: '15/22', reb: 32, ast: 11, fal: 25, val: 65}, players: [
- [11, 'Awa Fam', 1, '27:56', 10, '3/5', '1/3', '1/4', 4, 0, 0, 1, 0, 5, 5, -1], [12, 'Nia Coffey', 1, '31:47', 11, '2/3', '2/6', '1/3', 4, 1, 4, 1, 1, 2, 14, 10], [13, 'Leonie Fiebich', 1, '27:49', 12, '1/5', '2/7', '4/5', 3, 0, 1, 0, 0, 3, 5, -11], [14, 'Raquel Carrera', null, '20:53', 7, '1/2', '1/2', '2/2', 8, 1, 2, 2, 0, 1, 15, 8], [25, 'Marija Lekovic', null, '03:17', 1, '0/0', '0/0', '1/2', 0, 0, 0, 1, 0, 1, 0, -1], [null, 'Yvonne Anderson', null, '19:24', 9, '4/5', '0/1', '1/1', 1, 4, null, null, null, null, 7, 13], [null, 'Elena Buenavida', null, '21:50', 8, '2/4', '0/2', '4/4', 3, 0, null, null, null, null, 5, -8], [null, 'Leticia Romero', null, '22:59', 7, '2/5', '1/4', '0/0', 6, 4, null, null, null, null, 9, -5], [null, 'Kayla Alexander', null, '08:57', 7, '3/4', '0/0', '1/1', 2, 0, null, null, null, null, 3, 6]].map(P)}};
+ [11, 'Awa Fam', 1, '27:56', 10, '3/5', '1/3', '1/4', 4, 0, 0, 1, 0, 5, 5, -1], [12, 'Nia Coffey', 1, '31:47', 11, '2/3', '2/6', '1/3', 4, 1, 4, 1, 1, 2, 14, 10], [13, 'Leonie Fiebich', 1, '27:49', 12, '1/5', '2/7', '4/5', 3, 0, 1, 0, 0, 3, 5, -11], [14, 'Raquel Carrera', null, '20:53', 7, '1/2', '1/2', '2/2', 8, 1, 2, 2, 0, 1, 15, 8], [25, 'Marija Lekovic', null, '03:17', 1, '0/0', '0/0', '1/2', 0, 0, 0, 1, 0, 1, 0, -1], [1, 'Yvonne Anderson', null, '19:24', 9, '4/5', '0/1', '1/1', 1, 4, 0, 3, 0, 2, 7, 13], [6, 'Elena Buenavida', null, '21:50', 8, '2/4', '0/2', '4/4', 3, 0, 3, 3, 0, 4, 5, -8], [10, 'Leticia Romero', null, '22:59', 7, '2/5', '1/4', '0/0', 6, 4, 1, 2, 0, 2, 9, -5], [40, 'Kayla Alexander', null, '08:57', 7, '3/4', '0/0', '1/1', 2, 0, 0, 3, 0, 4, 3, 6],
+ /* Tiros y asistencia de Ouviña: diferencia entre el total del equipo y el resto. */
+ [5, 'Cristina Ouviña', null, '15:08', 0, '0/0', '0/1', '0/0', null, 1, 1, 0, 0, 1, null, null]].map(P)}};
 
 /* ---- limpieza y comprobación de lo que devuelve la búsqueda ---- */
 const int = v => { const n = typeof v === 'number' ? v : typeof v === 'string' && /^\s*[+-]?\d+\s*$/.test(v) ? +v : NaN; return Number.isInteger(n) ? n : null; };
@@ -82,6 +85,14 @@ const arr = v => Array.isArray(v) ? v : [];
 const player = p => ({no: int(p?.no), name: txt(p?.name, 50), start: p?.start === true || p?.start === 1 ? 1 : null, min: secs(p?.min) !== null ? txt(p.min, 6) : null, t2: shot(p?.t2), t3: shot(p?.t3), tl: shot(p?.tl), ...Object.fromEntries(['pts', 'reb', 'ast', 'rec', 'per', 'tap', 'fal', 'val', 'pm'].map(k => [k, int(p?.[k])]))});
 const totals = t => ({t2: shot(t?.t2), t3: shot(t?.t3), tl: shot(t?.tl), ...Object.fromEntries(['reb', 'ast', 'rec', 'per', 'tap', 'fal', 'val'].map(k => [k, int(t?.[k])]))});
 const sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
+const gaps = t => check(t).length > 0 || t.players.some(p => [p.pts, p.t2, p.t3, p.tl, p.reb, p.rec].includes(null));
+const same = (a, b) => (a.no !== null && a.no === b.no) || a.name.toLowerCase() === b.name.toLowerCase();
+/* Solo rellena huecos y añade filas nuevas: nunca cambia un dato ya leído. */
+function merge(old, more) {
+  const L = old.map(p => ({...p}));
+  more.forEach(n => { const p = L.find(x => same(x, n)); if (!p) L.push(n); else for (const k in n) if (p[k] === null) p[k] = n[k]; });
+  return L;
+}
 function check(t) {
   const w = [], L = t.players;
   if (!L.length) return ['No se han encontrado los datos individuales de ' + t.name + '.'];
@@ -101,7 +112,7 @@ const word = g => /ACB|Rey/.test(g.comp) ? 'Jugador' : 'Jugadora';
 const link = u => { try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:' ? `<a href="${esc(x.href)}" target="_blank" rel="noopener noreferrer">${esc(x.hostname + x.pathname)}</a>` : ''; } catch { return ''; } };
 function summary(g) {
   const H = g.home, A = g.away, pct = s => tried(s) ? made(s) / tried(s) : 0;
-  const rows = [['Tiros de 2', 't2', pct], ['Triples', 't3', pct], ['Tiros libres', 'tl', pct], ['Rebotes', 'reb'], ['Asistencias', 'ast'], ['Recuperaciones', 'rec'], ['Pérdidas', 'per'], ['Tapones', 'tap'], ['Faltas', 'fal'], ['Valoración', 'val']]
+  const rows = [['Tiros de 2', 't2', pct], ['Triples', 't3', pct], ['Tiros libres', 'tl', pct], ['Rebotes', 'reb'], ['Asistencias', 'ast'], ['Robos', 'rec'], ['Pérdidas', 'per'], ['Tapones', 'tap'], ['Faltas', 'fal'], ['Valoración', 'val']]
     .filter(([, k]) => H.totals[k] !== null && A.totals[k] !== null && H.totals[k] !== undefined && A.totals[k] !== undefined)
     .map(([l, k, f]) => { const a = Math.max(0, f ? f(H.totals[k]) : H.totals[k]), b = Math.max(0, f ? f(A.totals[k]) : A.totals[k]), w = a + b ? a / (a + b) * 100 : 50; return `<div class="c"><b>${val(H.totals[k])}</b><span>${l}</span><b>${val(A.totals[k])}</b><div class="t"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div></div>`; }).join('');
   const all = [H, A].flatMap(t => t.players.map(p => ({...p, team: t.name})));
@@ -112,8 +123,8 @@ function summary(g) {
 }
 function squad(t, g) {
   if (!t.players.length) return '<p>No constan los datos individuales.</p>';
-  const D = [['Min', 'min'], ['T. de 2', 't2'], ['Triples', 't3'], ['T. libres', 'tl'], ['Recup.', 'rec'], ['Pérdidas', 'per'], ['Tapones', 'tap'], ['Faltas', 'fal'], ['+/-', 'pm']];
-  return `<p class="n">Pulsa un nombre para ver minutos, tiros y el resto.</p><div class="g hd"><span>${word(g)}</span><span>Pts</span><span>Reb</span><span>Ast</span><span>Val</span></div>` + t.players.slice().sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1)).map(p => `<details class="p"><summary class="g"><span>${esc(p.name)}<small>${[p.no !== null ? 'n.º ' + p.no : '', p.start ? 'titular' : ''].filter(Boolean).join(' · ')}</small></span><b>${val(p.pts)}</b><span>${val(p.reb)}</span><span>${val(p.ast)}</span><span>${val(p.val)}</span></summary><dl>${D.map(([l, k]) => `<div><dt>${l}</dt><dd>${val(k === 'pm' && p.pm > 0 ? '+' + p.pm : p[k])}</dd></div>`).join('')}</dl></details>`).join('');
+  const D = [['Minutos', 'min'], ['Pérdidas', 'per'], ['Tapones', 'tap'], ['Faltas', 'fal'], ['+/-', 'pm']];
+  return `<p class="n">T2, T3 y TL: tiros de dos, triples y tiros libres, anotados/intentados. Pulsa un nombre para ver minutos, pérdidas, tapones, faltas y +/-.</p><div class="g hd"><span>${word(g)}</span><span>Pts</span><span>Reb</span><span>Ast</span><span>Val</span></div>` + t.players.slice().sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1)).map(p => `<details class="p"><summary class="g"><span>${esc(p.name)}<small>${[p.no !== null ? 'n.º ' + p.no : '', p.start ? 'titular' : ''].filter(Boolean).join(' · ')}</small></span><b>${val(p.pts)}</b><span>${val(p.reb)}</span><span>${val(p.ast)}</span><span>${val(p.val)}</span><span class="sh">${[['T2', 't2'], ['T3', 't3'], ['TL', 'tl'], ['Robos', 'rec']].map(([l, k]) => `<span>${l} <b>${val(p[k])}</b></span>`).join('')}</span></summary><dl>${D.map(([l, k]) => `<div><dt>${l}</dt><dd>${val(k === 'pm' && p.pm > 0 ? '+' + p.pm : p[k])}</dd></div>`).join('')}</dl></details>`).join('');
 }
 function draw() {
   const g = cur; if (!g) return;
@@ -140,7 +151,7 @@ const ERR = {not_granted: 'Para buscar, tienes que permitir que esta página use
 async function search(q) {
   ctl = new AbortController();
   const opt = {webSearch: true, signal: ctl.signal};
-  say('Buscando el partido… Puede tardar un par de minutos.', true);
+  say('Buscando el partido… Puede tardar varios minutos.', true);
   const m = await sample.json(`Busca en la web un partido de baloncesto YA TERMINADO. Prioriza la hoja de estadísticas oficial: feb.es/competiciones/partido o baloncestoenvivo.feb.es para competiciones femeninas, acb.com para la ACB. Hoy es ${new Date().toLocaleDateString('es-ES', {dateStyle: 'long'})}.
 Competición: <<<${q.comp}>>> (${/ACB|Rey/.test(q.comp) ? 'masculina' : 'femenina'})
 Equipo: <<<${q.team}>>>
@@ -154,14 +165,27 @@ Formato: {"found":true,"date":"1 de febrero de 2026","round":"Jornada 19","sourc
   if ([g.home, g.away].some(t => t.quarters.every(x => x === null))) [g.home, g.away].forEach(t => { if (t.quarters.every(x => x === null)) t.quarters = []; });
   cur = g; tab = 'r'; draw();
   say('Partido encontrado. Buscando los datos individuales…', true);
-  const got = await Promise.allSettled([g.home, g.away].map(t => sample.json(`Busca la hoja de estadísticas de este partido de baloncesto y copia la fila de TODAS las personas que jugaron en el equipo indicado, titulares y suplentes. Si los resultados solo muestran una parte de la tabla, busca otra vez para completarla.
+  const teams = [g.home, g.away];
+  const ask = (t, extra) => sample.json(`Busca la hoja de estadísticas de este partido de baloncesto y copia la fila de TODAS las personas que jugaron en el equipo indicado, titulares y suplentes. Si los resultados solo muestran una parte de la tabla, busca otra vez para completarla.
 Partido: <<<${g.home.name} ${g.home.score}-${g.away.score} ${g.away.name}, ${g.comp}, ${g.date || ''}>>>
 Página probable: <<<${g.sources[0] || 'desconocida'}>>>
 Equipo: <<<${t.name}>>>
-${RULES}
-Formato: {"players":[{"no":0,"name":"Nombre Apellido","start":true,"min":"30:04","pts":21,"t2":"6/6","t3":"1/5","tl":"6/7","reb":3,"ast":4,"rec":0,"per":7,"tap":0,"fal":4,"val":18,"pm":12}],"sources":["https://..."]}. rec: balones recuperados. per: perdidos. tap: tapones a favor. fal: faltas cometidas. val: valoración. pm: más/menos.`, opt)));
+${extra}${RULES}
+Formato: {"players":[{"no":0,"name":"Nombre Apellido","start":true,"min":"30:04","pts":21,"t2":"6/6","t3":"1/5","tl":"6/7","reb":3,"ast":4,"rec":0,"per":7,"tap":0,"fal":4,"val":18,"pm":12}],"sources":["https://..."]}. no: dorsal. rec: balones recuperados (robos). per: perdidos. tap: tapones a favor. fal: faltas cometidas. val: valoración. pm: más/menos.`, opt);
+  const take = (t, v) => {
+    t.players = merge(t.players, arr(v?.players).slice(0, 20).map(player).filter(p => p.name));
+    arr(v?.sources).forEach(u => { if (typeof u === 'string' && !g.sources.includes(u) && g.sources.length < 6) g.sources.push(u); });
+  };
+  const got = await Promise.allSettled(teams.map(t => ask(t, '')));
   if (ctl.signal.aborted) throw {code: 'cancelled'};
-  got.forEach((r, i) => { if (r.status !== 'fulfilled') return; [g.home, g.away][i].players = arr(r.value?.players).slice(0, 20).map(player).filter(p => p.name); arr(r.value?.sources).forEach(u => { if (typeof u === 'string' && !g.sources.includes(u) && g.sources.length < 6) g.sources.push(u); }); });
+  got.forEach((r, i) => { if (r.status === 'fulfilled') take(teams[i], r.value); });
+  /* Una sola segunda pasada, y solo para los equipos incompletos. */
+  const miss = teams.filter((t, i) => got[i].status === 'fulfilled' && gaps(t));
+  if (miss.length) {
+    draw(); say('Faltan algunos datos. Hago una segunda búsqueda…', true);
+    const more = await Promise.allSettled(miss.map(t => ask(t, `Ya tengo estas filas; null es lo que falta: <<<${JSON.stringify(t.players).replace(/[<>]/g, '')}>>>\nBusca expresamente los datos que faltan y a quienes no estén en la lista, incluidas las personas con 0 puntos. Devuelve solo esas filas.\n`)));
+    if (!ctl.signal.aborted) more.forEach((r, i) => { if (r.status === 'fulfilled') take(miss[i], r.value); });
+  }
   saved = [g, ...saved].slice(0, 30); write(KEY, saved); listSaved(); draw();
   const bad = got.find(r => r.status === 'rejected');
   say(bad ? 'Falta parte de los datos. ' + (ERR[bad.reason?.code] || 'Una de las búsquedas ha fallado.') : 'Listo. El partido queda guardado en este dispositivo.');
