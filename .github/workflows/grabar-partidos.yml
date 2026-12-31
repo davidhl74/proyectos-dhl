@@ -1,0 +1,59 @@
+name: Grabar partido
+on:
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: "Día del partido: hoy, mañana o AAAA-MM-DD"
+        default: hoy
+  schedule:            # horas UTC; solo actúa los días pedidos
+    - cron: "7 8 * * *"
+    - cron: "7 11 * * *"
+    - cron: "7 14 * * *"
+    - cron: "7 17 * * *"
+permissions:
+  contents: write
+env:
+  SALIDA: grabaciones
+jobs:
+  pedir:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - &rama
+        name: Preparar la rama de grabaciones
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/grabaciones; then
+            git fetch origin grabaciones
+            git worktree add -B grabaciones grabaciones FETCH_HEAD
+          else
+            git worktree add --orphan -b grabaciones grabaciones
+          fi
+      - name: Apuntar el día
+        env:
+          DIA: ${{ inputs.dia }}
+        run: |
+          python3 grabador/grabar.py pedir "$DIA"
+          cd grabaciones
+          git add -A
+          git diff --cached --quiet || git commit -m "Apunta un día para grabar"
+          git push origin HEAD:grabaciones || (git pull --rebase origin grabaciones && git push origin HEAD:grabaciones)
+  grabar:
+    needs: pedir
+    if: always() && needs.pedir.result != 'failure' && needs.pedir.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency:
+      group: grabar-partido
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - *rama
+      - name: Grabar
+        env:
+          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
+          SUBIR: "1"
+        run: python3 grabador/grabar.py
