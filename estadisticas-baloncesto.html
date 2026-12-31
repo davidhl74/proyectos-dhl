@@ -23,7 +23,7 @@ button{font:700 17px system-ui,sans-serif;min-height:48px;border:0;border-radius
 html{scroll-padding-top:72px}#uq{font-size:14px;color:#eadfe1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#use #uq{display:block}#uq:empty{display:none!important}.li b{text-align:right}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:16px;background:#a30d25;border-radius:10px;padding:4px}.mode button{background:none;color:#fff}.mode [aria-pressed=true]{background:#fff;color:#a30d25}
 #ds{display:block}#ds input{border:1px solid #76666a}#ds button,#dc button{background:#1b1214;color:#fff;margin:0 6px 8px 0}#dc{text-align:center;padding-top:16px}#dc .q{background:#eadfe1;color:#1b1214}#dc p{margin:0 0 10px}
-.li.cz{background:#fbe9ec;padding:10px 12px;border-radius:8px;border:0;margin-bottom:6px}.li[aria-current=true]{box-shadow:inset 4px 0 #c8102e;padding-left:12px}#cl{background:#eadfe1;color:#1b1214;display:block;margin-top:8px}#ls h3{font-size:17px;margin:18px 0 2px}#mv{background:#eadfe1;color:#1b1214;width:100%;margin-top:14px}
+.li.cz{background:#fbe9ec;padding:10px 12px;border-radius:8px;border:0;margin-bottom:6px}.li[aria-current=true]{box-shadow:inset 4px 0 #c8102e;padding-left:12px}#ag{background:#1b1214;color:#fff;margin-top:8px}#cl{background:#eadfe1;color:#1b1214;display:block;margin-top:8px}#ls h3{font-size:17px;margin:18px 0 2px}#mv{background:#eadfe1;color:#1b1214;width:100%;margin-top:14px}
 #of{background:#fbe9ec;border-radius:10px;padding:4px 16px 8px;margin-top:28px}#of h2{margin-top:14px}#of ul{padding-left:20px;margin:0}#of li{margin:10px 0}
 #cfg{border-bottom:1px solid #d9cccf}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}#kf{display:block;padding-bottom:16px}#kf input{border:1px solid #76666a;margin:4px 0 10px}#kf button,.up button{background:#1b1214;color:#fff;margin:0 6px 8px 0}#kf #kd{background:#eadfe1;color:#1b1214}[hidden]{display:none!important}
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;color:inherit;border-radius:0;border-bottom:1px solid #eadfe1;padding:10px 0;font-weight:400}.li span:nth-child(even){text-align:right}.li b{font-variant-numeric:tabular-nums}
@@ -87,7 +87,7 @@ a{color:#a30d25;overflow-wrap:anywhere}.n{color:#5d4d50;font-size:15px}footer{pa
 <li><a href="https://apps.apple.com/es/app/feb-livescore/id737703817" target="_blank" rel="noopener">FEB Livescore, de la Federación</a>: estadísticas en directo. Su ficha nombra la Liga Femenina 2; no está confirmado que incluya la Liga Femenina Endesa.</li>
 </ul>
 <p class="n">Si ves el partido en diferido, ojo: te enseñarán el resultado.</p></section>
-<section id="av"><h2>Partidos disponibles</h2>
+<section id="av"><h2>Partidos guardados</h2>
 <div id="sv"></div></section>
 </main>
 <footer class="w"><details><summary>Consultas de hoy</summary><ol id="ul"></ol></details><p class="n">Esta página no usa Claude. Los datos vienen de API-Sports, con 100 consultas gratis al día que se renuevan a las 00:00 UTC. El contador solo cuenta las de este dispositivo; cuando pides una grabación, el grabador gasta aparte entre 40 y 60. No es una página oficial de la FEB, la ACB ni los clubes.</p></footer>
@@ -161,7 +161,7 @@ function draw() {
   const H = g.home, A = g.away, live = isLive(g) || !!g.replay, w = [H, A].flatMap(t => check(t, live)), lo = (a, b) => a !== null && b !== null && a < b ? 'lo' : '';
   const s = t => { const x = t.name.split(/\s+/); return esc(x[0].length < 4 && x[1] ? x[0] + ' ' + x[1] : x[0]); };
   $('out').innerHTML = `<div class="sc"><b>${esc(H.name)}</b><b>${esc(A.name)}</b><strong class="${lo(H.score, A.score)}">${val(H.score)}</strong><strong class="${lo(A.score, H.score)}">${val(A.score)}</strong></div><p class="sub">${[g.comp, g.round, g.date].filter(Boolean).map(esc).join(' · ')}</p>`
-    + (w.length ? `<div class="warn"><b>Revisa estos datos</b><br>${w.map(esc).join('<br>')}</div>` : live ? '' : '<p class="sub">Los puntos individuales cuadran con el marcador.</p>')
+    + (w.length ? `<div class="warn"><b>Revisa estos datos</b><br>${w.map(esc).join('<br>')}${saved.includes(g) && key && !inClaude ? '<br><button type="button" id="ag">Volver a consultar (1 consulta)</button>' : ''}</div>` : live ? '' : '<p class="sub">Los puntos individuales cuadran con el marcador.</p>')
     + (g.replay ? '' : live ? `<div class="up"><p class="sub"><b>En directo · ${esc(clock(g))}</b><br>${g.rec ? 'Datos de las ' + esc(real(g.at)) + '. El grabador toma uno por minuto de juego.' : 'Los datos individuales pueden ir uno o dos minutos por detrás.'}</p><button type="button" id="re">Actualizar${g.rec ? '' : ' (2 consultas)'}</button>${g.rec ? '<button type="button" id="rn">Datos de ahora (2 consultas)</button>' : ''}<label><input type="checkbox" id="au"${auto ? ' checked' : ''}>Actualizar solo cada ${g.rec ? 2 : 4} minutos</label></div>` : '')
     + (g.note ? `<p class="sub">${esc(g.note)}</p>` : '')
     + `<div class="tabs">${[['r', 'Resumen'], ['h', s(H)], ['a', s(A)]].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>`
@@ -172,10 +172,22 @@ function draw() {
 }
 const KEY = 'eb-partidos', FORM = 'eb-form-2';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+/* Los partidos terminados se guardan para siempre. Si falta sitio, se tiran las listas, que se pueden volver a pedir. */
+function keep(g) {
+  const all = [g.home, g.away].every(t => t.players.length);
+  if (!DONE.includes(g.status) || !(all || Date.now() - g.ts > 864e5)) return;   /* recién acabado y sin datos: aún pueden llegar */
+  saved = [g, ...saved.filter(x => x.id !== g.id)];
+  if (!write(KEY, saved)) {
+    try { Object.keys(localStorage).filter(k => k.startsWith('eb-temporada-') || k.startsWith('eb-dias')).forEach(k => localStorage.removeItem(k)); } catch {}
+    if (!write(KEY, saved)) say('No queda sitio en este dispositivo para guardar el partido.');
+  }
+  listSaved();
+}
 let saved = arr(read(KEY, []));
 function listSaved() {
-  $('sv').innerHTML = [...saved, ...BUNDLED].map(g => `<div class="sv"><button type="button" data-g="${esc(g.id)}"><b>${esc(g.home.name)} ${val(g.home.score)}-${val(g.away.score)} ${esc(g.away.name)}</b><br><span class="n">${[g.comp, g.date].filter(Boolean).map(esc).join(' · ')}</span></button>${BUNDLED.includes(g) ? '' : `<button type="button" data-d="${esc(g.id)}" aria-label="Quitar ${esc(g.home.name)} contra ${esc(g.away.name)}">Quitar</button>`}</div>`).join('');
+  const L = [...saved, ...BUNDLED], row = g => `<div class="sv"><button type="button" data-g="${esc(g.id)}"><b>${esc(g.home.name)} ${val(g.home.score)}-${val(g.away.score)} ${esc(g.away.name)}</b><br><span class="n">${[g.comp, g.date].filter(Boolean).map(esc).join(' · ')}</span></button></div>`;
+  $('sv').innerHTML = L.slice(0, 10).map(row).join('') + (L.length > 10 ? `<details><summary>Ver los ${L.length - 10} anteriores</summary>${L.slice(10).map(row).join('')}</details>` : '');
 }
 const say = m => { $('st').textContent = m; };
 
@@ -244,7 +256,7 @@ async function fromRec(g, quiet) {
   const last = n && arr(n.snaps).at(-1);
   if (!last || !last.p.length || (!n.done && Date.now() - last.at * 1000 > 12e5)) return false;
   const x = frameAt(n, Infinity), v = {...x.g, id: g.id, api: g.api, lg: g.lg, comp: g.comp, ts: g.ts, date: g.date, round: g.round, replay: false, rec: true, at: last.at * 1000, status: x.line?.status || g.status, timer: null, seen: Date.now()};
-  if (DONE.includes(v.status)) { delete v.rec; if (![v.home, v.away].some(t => check(t).length)) { saved = [v, ...saved.filter(s => s.id !== v.id)].slice(0, 60); write(KEY, saved); listSaved(); } }
+  if (DONE.includes(v.status)) { delete v.rec; keep(v); }
   const same = cur?.id === v.id;
   if (same && cur.at > v.at) { say('El grabador aún no tiene nada más nuevo.'); return true; }
   setCur(v, same, quiet); if (!same) auto = isLive(v); if (!same) draw();
@@ -254,8 +266,7 @@ async function fromRec(g, quiet) {
 async function fresh(g) { const r = await query('/games?id=' + g.api, 'marcador de ' + g.home.name + ' – ' + g.away.name); if (!r[0]) throw oops('API-Sports no devuelve ese partido.'); return game(r[0]); }
 async function stats(g) {
   fill(g, await query('/games/statistics/players?id=' + g.api, 'datos individuales de ' + g.home.name + ' – ' + g.away.name));
-  /* Solo se guarda lo terminado y completo; así volver a verlo no gasta nada. */
-  if (DONE.includes(g.status) && g.home.players.length && g.away.players.length && ![g.home, g.away].some(t => check(t).length)) { saved = [g, ...saved.filter(x => x.id !== g.id)].slice(0, 60); write(KEY, saved); listSaved(); }
+  keep(g);
 }
 function setCur(g, keep, quiet) { cur = g; if (!keep) { tab = 'r'; auto = false; clearTimeout(timer); } draw(); if (list.length) showList(); if (!keep && !quiet) $('out').scrollIntoView(); }
 async function refresh(now) {
@@ -290,7 +301,7 @@ const isCZ = g => /zaragoza/i.test(g.home.name + g.away.name);
 const ORDER = [94, 359, 165, 117, 119, 120, 194, 95];
 /* Otras formas de escribir el nombre de un equipo. */
 const ALIAS = {juventud: 'joventut', juventut: 'joventut', penya: 'joventut', barca: 'barcelona', barsa: 'barcelona', malaga: 'unicaja', casademon: 'casademont zaragoza', zaragoza: 'casademont zaragoza', perfumerias: 'avenida', salamanca: 'avenida'};
-const rowOf = g => `<button type="button" class="li${isCZ(g) ? ' cz' : ''}" data-l="${esc(g.id)}"${cur?.id === g.id ? ' aria-current="true"' : ''}><span>${esc(g.home.name)}</span><b>${secret(g) ? '?' : val(g.home.score)}</b><span>${esc(g.away.name)}</span><b>${secret(g) ? '?' : val(g.away.score)}</b><span class="n">${+$('when').value > 1 ? esc(g.date) : ''}</span><span class="n">${esc(state(g))}</span></button>`;
+const rowOf = g => `<button type="button" class="li${isCZ(g) ? ' cz' : ''}" data-l="${esc(g.id)}"${cur?.id === g.id ? ' aria-current="true"' : ''}><span>${esc(g.home.name)}</span><b>${secret(g) ? '?' : val(g.home.score)}</b><span>${esc(g.away.name)}</span><b>${secret(g) ? '?' : val(g.away.score)}</b><span class="n">${+$('when').value > 1 ? esc(g.date) : ''}</span><span class="n">${esc(state(g))}${[...saved, ...BUNDLED].some(x => x.id === g.id) ? ' · guardado' : ''}</span></button>`;
 function showList() {
   const lg = +$('comp').value, old = +$('when').value > 1, words = norm($('team').value).split(/\s+/).filter(Boolean);
   const text = g => norm(g.home.name + ' ' + g.away.name);
@@ -473,12 +484,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 're') run(refresh);
   else if (b.id === 'rn') run(() => refresh(true));
+  else if (b.id === 'ag') run(async () => { const g = {...cur, home: {...cur.home}, away: {...cur.away}}; await stats(g); setCur(g, true); });
   else if (b.id === 'cl') { $('team').value = ''; $('comp').value = '0'; showList(); }
   else if (b.id === 'mv') { ($('ls').innerHTML ? $('ls') : $('f')).scrollIntoView(); }
   else if (b.dataset.l) { const g = list.find(x => x.id === b.dataset.l); if (g) { unveil(g); run(() => openGame(g)); } }
   else if (b.dataset.t) { tab = b.dataset.t; draw(); }
   else if (b.dataset.g) { $('st').textContent = ''; setCur([...saved, ...BUNDLED].find(g => g.id === b.dataset.g)); }
-  else if (b.dataset.d) { saved = saved.filter(g => g.id !== b.dataset.d); write(KEY, saved); listSaved(); }
 });
 $('f').addEventListener('input', e => {
   write(FORM, {comp: $('comp').value});
@@ -487,7 +498,7 @@ $('f').addEventListener('input', e => {
 });
 const old = read(FORM, {}); if (typeof old.comp === 'string') $('comp').value = old.comp;
 if (!$('comp').value) $('comp').selectedIndex = 0;
-conf(); showUse(); listSaved(); if (!delayed) { cur = lastCZ(); draw(); } mode(delayed, true);
+conf(); showUse(); navigator.storage?.persist?.().catch(() => {}); listSaved(); if (!delayed) { cur = lastCZ(); draw(); } mode(delayed, true);
 }
 </script>
 </body>
