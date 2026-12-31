@@ -1,0 +1,40 @@
+name: Grabar partidos
+on:
+  schedule:            # horas UTC; en España, una o dos más
+    - cron: "7 8 * * *"
+    - cron: "7 11 * * *"
+    - cron: "7 14 * * *"
+    - cron: "7 17 * * *"
+  workflow_dispatch:
+    inputs:
+      equipo:
+        description: Equipo que se graba
+        default: Zaragoza
+permissions:
+  contents: write
+concurrency:
+  group: grabar-partidos
+  cancel-in-progress: false
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar la rama de grabaciones
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin grabaciones; then
+            git fetch origin grabaciones
+            git worktree add -B grabaciones "$RUNNER_TEMP/grabaciones" FETCH_HEAD
+          else
+            git worktree add --orphan -b grabaciones "$RUNNER_TEMP/grabaciones"
+          fi
+      - name: Grabar
+        env:
+          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
+          EQUIPO: ${{ inputs.equipo || 'Zaragoza' }}
+          SALIDA: ${{ runner.temp }}/grabaciones
+          SUBIR: "1"
+        run: python3 grabador/grabar.py
