@@ -82,7 +82,7 @@ a{color:#a30d25;overflow-wrap:anywhere}.n{color:#5d4d50;font-size:15px}footer{pa
 <section id="av"><h2>Partidos disponibles</h2>
 <div id="sv"></div></section>
 </main>
-<footer class="w"><details><summary>Consultas de hoy</summary><ol id="ul"></ol></details><p class="n">Esta página no usa Claude. Los datos vienen de API-Sports, con 100 consultas gratis al día que se renuevan a las 00:00 UTC. El contador solo cuenta las de este dispositivo; el grabador gasta aparte unas 80 los días que juega el Casademont. No es una página oficial de la FEB, la ACB ni los clubes.</p></footer>
+<footer class="w"><details><summary>Consultas de hoy</summary><ol id="ul"></ol></details><p class="n">Esta página no usa Claude. Los datos vienen de API-Sports, con 100 consultas gratis al día que se renuevan a las 00:00 UTC. El contador solo cuenta las de este dispositivo; cuando pides una grabación, el grabador gasta aparte entre 40 y 60. No es una página oficial de la FEB, la ACB ni los clubes.</p></footer>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -152,7 +152,7 @@ function draw() {
   const s = t => { const x = t.name.split(/\s+/); return esc(x[0].length < 4 && x[1] ? x[0] + ' ' + x[1] : x[0]); };
   $('out').innerHTML = `<div class="sc"><b>${esc(H.name)}</b><b>${esc(A.name)}</b><strong class="${lo(H.score, A.score)}">${val(H.score)}</strong><strong class="${lo(A.score, H.score)}">${val(A.score)}</strong></div><p class="sub">${[g.comp, g.round, g.date].filter(Boolean).map(esc).join(' · ')}</p>`
     + (w.length ? `<div class="warn"><b>Revisa estos datos</b><br>${w.map(esc).join('<br>')}</div>` : live ? '' : '<p class="sub">Los puntos individuales cuadran con el marcador.</p>')
-    + (g.replay ? '' : live ? `<div class="up"><p class="sub"><b>En directo · ${esc(clock(g))}</b><br>${g.rec ? 'Datos del grabador, de las ' + esc(real(g.at)) + '. No gastan consultas.' : 'Los datos individuales pueden ir uno o dos minutos por detrás.'}</p><button type="button" id="re">Actualizar${g.rec ? '' : ' (2 consultas)'}</button><label><input type="checkbox" id="au"${auto ? ' checked' : ''}>Actualizar solo cada ${g.rec ? 2 : 4} minutos</label></div>` : '')
+    + (g.replay ? '' : live ? `<div class="up"><p class="sub"><b>En directo · ${esc(clock(g))}</b><br>${g.rec ? 'Datos de las ' + esc(real(g.at)) + '. El grabador toma uno por minuto de juego.' : 'Los datos individuales pueden ir uno o dos minutos por detrás.'}</p><button type="button" id="re">Actualizar${g.rec ? '' : ' (2 consultas)'}</button>${g.rec ? '<button type="button" id="rn">Datos de ahora (2 consultas)</button>' : ''}<label><input type="checkbox" id="au"${auto ? ' checked' : ''}>Actualizar solo cada ${g.rec ? 2 : 4} minutos</label></div>` : '')
     + (g.note ? `<p class="sub">${esc(g.note)}</p>` : '')
     + `<div class="tabs">${[['r', 'Resumen'], ['h', s(H)], ['a', s(A)]].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>`
     + (tab === 'r' ? summary(g) : squad(tab === 'h' ? H : A, g))
@@ -223,7 +223,7 @@ async function openGame(g, quiet) {
   const old = [...saved, ...BUNDLED].find(x => x.id === g.id);
   if (old) { setCur(old, false, quiet); if (!quiet) say('Partido ya guardado: no gasta consultas.'); return; }
   if (!LIVE.includes(g.status) && !DONE.includes(g.status)) { say('Ese partido no ha empezado o no se ha jugado.'); return; }
-  if (isCZ(g) && await fromRec(g, quiet)) return;
+  if (isCZ(g) && (g.lg === 94 || g.lg === 165) && await fromRec(g, quiet)) return;
   if (isLive(g) && Date.now() - g.seen > 60000) g = await fresh(g);
   await stats(g); setCur(g, false, quiet);
 }
@@ -231,10 +231,11 @@ async function openGame(g, quiet) {
 async function fromRec(g, quiet) {
   let n; try { n = await getRec(g.api + '.json', true); } catch { return false; }
   const last = n && arr(n.snaps).at(-1);
-  if (!last || !last.p.length || (!n.done && Date.now() - last.at * 1000 > 6e5)) return false;
+  if (!last || !last.p.length || (!n.done && Date.now() - last.at * 1000 > 12e5)) return false;
   const x = frameAt(n, Infinity), v = {...x.g, id: g.id, api: g.api, lg: g.lg, comp: g.comp, ts: g.ts, date: g.date, round: g.round, replay: false, rec: true, at: last.at * 1000, status: x.line?.status || g.status, timer: null, seen: Date.now()};
   if (DONE.includes(v.status)) { delete v.rec; if (![v.home, v.away].some(t => check(t).length)) { saved = [v, ...saved.filter(s => s.id !== v.id)].slice(0, 60); write(KEY, saved); listSaved(); } }
   const same = cur?.id === v.id;
+  if (same && cur.at > v.at) { say('El grabador aún no tiene nada más nuevo.'); return true; }
   setCur(v, same, quiet); if (!same) auto = isLive(v); if (!same) draw();
   say('Datos del grabador: no gasta consultas.');
   return true;
@@ -246,10 +247,11 @@ async function stats(g) {
   if (DONE.includes(g.status) && g.home.players.length && g.away.players.length && ![g.home, g.away].some(t => check(t).length)) { saved = [g, ...saved.filter(x => x.id !== g.id)].slice(0, 60); write(KEY, saved); listSaved(); }
 }
 function setCur(g, keep, quiet) { cur = g; if (!keep) { tab = 'r'; auto = false; clearTimeout(timer); } draw(); if (list.length) showList(); if (!keep && !quiet) $('out').scrollIntoView(); }
-async function refresh() {
+async function refresh(now) {
   const g = cur; if (!g || !isLive(g)) return;
-  if (g.rec && await fromRec(g, true)) return;
+  if (g.rec && now !== true && await fromRec(g, true)) return;
   const n = await fresh(g); n.home.players = g.home.players; n.away.players = g.away.players; n.home.totals = g.home.totals; n.away.totals = g.away.totals;
+  if (g.rec) { n.rec = true; n.at = Date.now(); }
   if (cur === g) setCur(n, true);
   await stats(n); if (cur === n) setCur(n, true);
 }
@@ -335,6 +337,7 @@ function conf() {
 document.addEventListener('change', e => { if (e.target.id === 'au') { auto = e.target.checked; plan(); say(auto ? cur?.rec ? 'Se actualizará cada 2 minutos, sin gastar consultas.' : 'Se actualizará cada 4 minutos: unas 30 consultas por hora.' : 'Actualización automática parada.'); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) showUse(); });
 /* ---- diferido: reproduce las fotos que tomó el grabador, sin gastar consultas ---- */
+const ASK = 'https://github.com/davidhl74/proyectos-dhl/actions/workflows/grabar-partidos.yml';
 const REC = 'https://raw.githubusercontent.com/davidhl74/proyectos-dhl/grabaciones/', MODE = 'eb-modo', PLAY = 'eb-diferido';
 let delayed = read(MODE, 0) === 1, recs = [], rec = null, play = null, dtimer = 0, shown = '', loaded = 0;
 const hhmm = (t, sec) => new Date(t).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', ...(sec ? {second: '2-digit'} : {})});
@@ -400,7 +403,8 @@ async function openDelayed() {
   play = null; rec = null; clearTimeout(dtimer); cur = null; $('out').innerHTML = ''; $('dc').hidden = true; $('ds').hidden = true; $('dl').hidden = false;
   $('dl').innerHTML = '<h2>Partidos grabados</h2><p>Cargando…</p>';
   try { recs = arr(await getRec('index.json')); } catch (e) { $('dl').innerHTML = '<h2>Partidos grabados</h2>'; throw e; }
-  $('dl').innerHTML = '<h2>Partidos grabados</h2>' + (recs.length ? '<p class="n">Sin resultados, para no desvelarte nada. Verlos no gasta consultas.</p>' + recs.map(g => `<button type="button" class="li" data-r="${esc(g.id)}"><span><b>${esc(club(g.home))} – ${esc(club(g.away))}</b><br><span class="n">${esc(g.comp)} · ${esc(new Date(g.start * 1000).toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid'}))}, ${esc(real(g.start * 1000))}</span></span><span>Ver</span></button>`).join('') : '<p>Aún no hay ninguno. El grabador guarda los partidos del Casademont mientras se juegan; los anteriores no se pueden recuperar.</p>');
+  $('dl').innerHTML = '<h2>Partidos grabados</h2>' + (recs.length ? '<p class="n">Sin resultados, para no desvelarte nada. Verlos no gasta consultas.</p>' + recs.map(g => `<button type="button" class="li" data-r="${esc(g.id)}"><span><b>${esc(club(g.home))} – ${esc(club(g.away))}</b><br><span class="n">${esc(g.comp)} · ${esc(new Date(g.start * 1000).toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid'}))}, ${esc(real(g.start * 1000))}</span></span><span>Ver</span></button>`).join('') : '<p>Aún no hay ninguno. Solo se graban los partidos que pidas, mientras se juegan; los anteriores no se pueden recuperar.</p>')
+    + `<p><a href="${ASK}" target="_blank" rel="noopener">Pedir que se grabe un partido</a></p><p class="n">En GitHub, pulsa «Run workflow», escribe el día (hoy, mañana o 2027-01-31) y confirma. Solo graba al Casademont femenino. Pídelo antes de que empiece, y mejor con horas de margen.</p>`;
 }
 /* El último partido guardado del Casademont; a igualdad de día, el femenino. */
 const lastCZ = () => [...saved.filter(isCZ).sort((a, b) => (b.ts || b.at || 0) - (a.ts || a.at || 0) || ORDER.indexOf(a.lg) - ORDER.indexOf(b.lg)), AYER][0];
@@ -438,6 +442,7 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 're') run(refresh);
+  else if (b.id === 'rn') run(() => refresh(true));
   else if (b.id === 'mv') { ($('ls').innerHTML ? $('ls') : $('f')).scrollIntoView(); }
   else if (b.dataset.l) { const g = list.find(x => x.id === b.dataset.l); if (g) { unveil(g); run(() => openGame(g)); } }
   else if (b.dataset.t) { tab = b.dataset.t; draw(); }
