@@ -19,7 +19,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 API = "https://v1.basketball.api-sports.io"
-LEAGUES = {94: "Liga Femenina Endesa", 165: "Copa de la Reina"}
+LEAGUES = {94: "Liga Femenina Endesa", 359: "EuroLeague Women", 165: "Copa de la Reina"}
 LIVE = {"Q1", "Q2", "Q3", "Q4", "OT", "BT", "HT"}
 DONE = {"FT", "AOT"}
 OFF = {"POST", "CANC", "SUSP", "AWD", "ABD"}
